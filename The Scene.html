@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Scene</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#000;--line:#000;--ph:#ececec}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #000;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{min-height:100vh;display:grid;place-items:center;padding:24px}
+.hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.2em .35em;margin:0;font-weight:900;font-size:clamp(44px,11vw,140px);line-height:1;letter-spacing:-.04em;text-align:center}
+.pick{position:relative;display:inline-flex;align-items:center}
+.pick select{outline:none;transition:none;-webkit-tap-highlight-color:transparent;appearance:none;-webkit-appearance:none;background:#fff;border:0;border-bottom:.06em solid #000;color:#000;font-weight:900;font-size:1em;letter-spacing:-.04em;padding:0 .7em .05em .05em;cursor:pointer;line-height:1.05}
+.pick select:focus,.pick select:focus-visible,.pick select:active{outline:none;box-shadow:none}
+.pick select option{font-size:18px;font-weight:500;color:#000;background:#fff;letter-spacing:0}
+.pick::after{content:"";position:absolute;right:.12em;top:50%;width:.22em;height:.22em;border-right:.06em solid #000;border-bottom:.06em solid #000;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+</style>
+<main id="home">
+  <h1 class="hero">
+    <span>the</span>
+    <span class="pick">
+      <select id="city" aria-label="Choose a city">
+        <option value="" selected>city</option>
+        <option value="seattle">seattle</option>
+      </select>
+    </span>
+    <span>scene</span>
+  </h1>
+</main>
+
+<style>
+#city-page{min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:center;position:relative;height:44px;padding:0 16px;border-bottom:1px solid #000;font-weight:900;font-size:16px;letter-spacing:-.01em}
+.back{position:absolute;left:12px;top:0;height:44px;display:flex;align-items:center;background:none;border:0;cursor:pointer;font-size:14px;padding:0 8px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #000}
+.tab{height:64px;background:#fff;border:0;border-bottom:4px solid transparent;font-weight:900;font-size:clamp(20px,3vw,28px);letter-spacing:-.02em;cursor:pointer;color:#000;opacity:.4}
+.tab[aria-selected=true]{opacity:1;border-bottom-color:#000}
+.tab:hover{opacity:1}
+.panel{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 64px}
+.rect{background:var(--ph);border-radius:6px}
+</style>
+<div id="city-page" hidden>
+  <header class="topbar">
+    <button class="back" id="back" aria-label="Back to city picker">←</button>
+    <span>the <span id="cityname">seattle</span> scene</span>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-events" aria-controls="p-events" aria-selected="true">Events</button>
+    <button class="tab" role="tab" id="t-venues" aria-controls="p-venues" aria-selected="false">Venues</button>
+  </nav>
+
+<style>
+.search{display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap}
+.search input{flex:1 1 260px;height:48px;font-size:16px;padding:0 16px 0 44px;border:1.5px solid #000;border-radius:999px;background:#fff no-repeat 16px 50%/18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E")}
+.search input::placeholder{color:#777}
+.search button{height:48px;padding:0 22px;border-radius:999px;border:0;background:#000;color:#fff;font-weight:700;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:20px}
+.grid .rect{aspect-ratio:4/5}
+</style>
+  <section class="panel" id="p-events" role="tabpanel" aria-labelledby="t-events">
+    <form class="search" id="sform" role="search">
+      <input id="q" type="search" placeholder="Search" aria-label="Search events">
+      <button type="submit">Search</button>
+    </form>
+  </section>
+
+<style>
+.vwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+.map{min-height:460px}
+.vlist{display:grid;gap:14px;grid-auto-rows:1fr}
+.vlist .rect{min-height:96px}
+.detail{grid-column:1/-1;height:200px}
+@media(max-width:760px){.vwrap{grid-template-columns:1fr}.map{min-height:300px}}
+</style>
+  <section class="panel" id="p-venues" role="tabpanel" aria-labelledby="t-venues" hidden>
+  </section>
+</div>
+
+<script>
+{
+  const $ = s => document.querySelector(s);
+
+  const tabs = {events: [$('#t-events'), $('#p-events')], venues: [$('#t-venues'), $('#p-venues')]};
+  const setTab = name => {
+    for (const [k, [t, p]] of Object.entries(tabs)) {
+      const on = k === name;
+      t.setAttribute('aria-selected', on);
+      p.hidden = !on;
+    }
+  };
+
+  const route = () => {
+    const m = location.hash.slice(1).match(/^(seattle)(?:-(events|venues))?$/);
+    if (m) {
+      $('#home').hidden = true;
+      $('#city-page').hidden = false;
+      $('#cityname').textContent = m[1];
+      setTab(m[2] || 'events');
+      $('#city').value = m[1];
+    } else {
+      $('#home').hidden = false;
+      $('#city-page').hidden = true;
+      $('#city').value = '';
+    }
+    window.scrollTo(0, 0);
+  };
+
+  $('#city').addEventListener('change', e => { if (e.target.value) location.hash = e.target.value; });
+  $('#back').addEventListener('click', () => { location.hash = ''; route(); });
+  $('#t-events').addEventListener('click', () => { location.hash = 'seattle-events'; });
+  $('#t-venues').addEventListener('click', () => { location.hash = 'seattle-venues'; });
+  document.querySelector('.tabs').addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const next = $('#t-events').getAttribute('aria-selected') === 'true' ? 'venues' : 'events';
+      location.hash = 'seattle-' + next; tabs[next][0].focus();
+    }
+  });
+  $('#sform').addEventListener('submit', e => e.preventDefault());
+  addEventListener('hashchange', route);
+  route();
+}
+</script>
+</body>
+</html>
