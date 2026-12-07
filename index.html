@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Scene</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#000;--line:#000;--ph:#ececec}
+:root{color-scheme:light;--top:#FFC8A1;--body:#FFF5DA;--card:#800020;--ink:#000;--gray:#d6d6d6}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--body);color:var(--ink);font:16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
 button,select,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid #000;outline-offset:3px}
+:focus-visible{outline:3px solid #000;outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -19,22 +19,25 @@ button,select,input{font:inherit;color:inherit}
 <body>
 
 <style>
-#home{min-height:100vh;display:grid;place-items:center;padding:24px}
-.hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.2em .35em;margin:0;font-weight:900;font-size:clamp(44px,11vw,140px);line-height:1;letter-spacing:-.04em;text-align:center}
-.pick{position:relative;display:inline-flex;align-items:center}
-.pick select{outline:none;transition:none;-webkit-tap-highlight-color:transparent;appearance:none;-webkit-appearance:none;background:#fff;border:0;border-bottom:.06em solid #000;color:#000;font-weight:900;font-size:1em;letter-spacing:-.04em;padding:0 .7em .05em .05em;cursor:pointer;line-height:1.05}
-.pick select:focus,.pick select:focus-visible,.pick select:active{outline:none;box-shadow:none}
-.pick select option{font-size:18px;font-weight:500;color:#000;background:#fff;letter-spacing:0}
-.pick::after{content:"";position:absolute;right:.12em;top:50%;width:.22em;height:.22em;border-right:.06em solid #000;border-bottom:.06em solid #000;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+#home{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--body)}
+.hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.15em .3em;margin:0;font:400 clamp(64px,14vw,180px)/1 "Bebas Neue",Impact,sans-serif;text-transform:uppercase}
+.sel{position:relative;display:inline-flex;align-items:center}
+.sel select{appearance:none;-webkit-appearance:none;outline:none;-webkit-tap-highlight-color:transparent;background:var(--gray);border:0;border-radius:999px;cursor:pointer;font-family:"Bebas Neue",Impact,sans-serif;text-transform:uppercase;color:#000}
+.sel select:focus,.sel select:active{outline:none;box-shadow:none}
+.sel select option{font:500 16px Roboto,sans-serif;text-transform:none;background:#fff;color:#000}
+.sel svg{position:absolute;pointer-events:none}
+.hero .sel select{font-size:1em;line-height:1;padding:.04em 1.1em .0em .3em;min-width:3.2em}
+.hero .sel svg{right:.25em;width:.5em;height:.5em}
 </style>
 <main id="home">
   <h1 class="hero">
     <span>the</span>
-    <span class="pick">
-      <select id="city" aria-label="Choose a city">
-        <option value="" selected>city</option>
+    <span class="sel">
+      <select id="city-home" aria-label="Choose a city">
+        <option value="" selected></option>
         <option value="seattle">seattle</option>
       </select>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m7.5 10 4.5 4.5 4.5-4.5"/></svg>
     </span>
     <span>scene</span>
   </h1>
@@ -42,19 +45,35 @@ button,select,input{font:inherit;color:inherit}
 
 <style>
 #city-page{min-height:100vh;display:flex;flex-direction:column}
-.topbar{display:flex;align-items:center;justify-content:center;position:relative;height:44px;padding:0 16px;border-bottom:1px solid #000;font-weight:900;font-size:16px;letter-spacing:-.01em}
-.back{position:absolute;left:12px;top:0;height:44px;display:flex;align-items:center;background:none;border:0;cursor:pointer;font-size:14px;padding:0 8px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #000}
-.tab{height:64px;background:#fff;border:0;border-bottom:4px solid transparent;font-weight:900;font-size:clamp(20px,3vw,28px);letter-spacing:-.02em;cursor:pointer;color:#000;opacity:.4}
-.tab[aria-selected=true]{opacity:1;border-bottom-color:#000}
-.tab:hover{opacity:1}
-.panel{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 64px}
-.rect{background:var(--ph);border-radius:6px}
+.topbar{background:var(--top);height:46px;display:flex;align-items:center;padding:0 12px}
+.logo{display:flex;align-items:center;gap:10px;margin:0;font:400 30px/1 "Bebas Neue",Impact,sans-serif;text-transform:uppercase}
+.logo .sel select{font-size:20px;line-height:1;height:26px;padding:3px 30px 0 12px;width:auto;min-width:110px}
+.logo .sel svg{right:6px;width:18px;height:18px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--top);position:relative}
+.tab{position:relative;z-index:1;height:60px;background:var(--top);border:1px solid transparent;border-bottom-color:#000;font:900 clamp(24px,3.4vw,38px)/1 Roboto,sans-serif;letter-spacing:-.01em;cursor:pointer;color:#6e6e6e}
+.tab:hover{color:#000}
+.tab[aria-selected=true]{background:var(--body);color:#000;border-color:#000;border-bottom-color:transparent}
+.tab:first-child[aria-selected=true]{border-left-color:transparent}
+.tab:last-child[aria-selected=true]{border-right-color:transparent}
+.panel{flex:1;width:100%;padding:22px 18px 120px}
+.search{display:flex;justify-content:center;margin:0 auto 28px;max-width:400px}
+.search input{width:100%;height:30px;font-size:16px;padding:0 12px 0 32px;border:0;border-radius:6px;background:#f6f6f4 no-repeat 10px 50%/15px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2.2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E")}
+.search input::placeholder{color:#777}
+.search input:focus{outline:2px solid #000}
 </style>
 <div id="city-page" hidden>
   <header class="topbar">
-    <button class="back" id="back" aria-label="Back to city picker">←</button>
-    <span>the <span id="cityname">seattle</span> scene</span>
+    <h1 class="logo">
+      <span>the</span>
+      <span class="sel">
+        <select id="city-top" aria-label="Choose a city">
+          <option value="">&nbsp;</option>
+          <option value="seattle">seattle</option>
+        </select>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m7.5 10 4.5 4.5 4.5-4.5"/></svg>
+      </span>
+      <span>scene</span>
+    </h1>
   </header>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" id="t-events" aria-controls="p-events" aria-selected="true">Events</button>
@@ -62,35 +81,39 @@ button,select,input{font:inherit;color:inherit}
   </nav>
 
 <style>
-.search{display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap}
-.search input{flex:1 1 260px;height:48px;font-size:16px;padding:0 16px 0 44px;border:1.5px solid #000;border-radius:999px;background:#fff no-repeat 16px 50%/18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E")}
-.search input::placeholder{color:#777}
-.search button{height:48px;padding:0 22px;border-radius:999px;border:0;background:#000;color:#fff;font-weight:700;cursor:pointer}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:20px}
-.grid .rect{aspect-ratio:4/5}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 36px}
+.card{background:var(--card);border-radius:4px;aspect-ratio:16/10}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
 </style>
   <section class="panel" id="p-events" role="tabpanel" aria-labelledby="t-events">
-    <form class="search" id="sform" role="search">
-      <input id="q" type="search" placeholder="Search" aria-label="Search events">
-      <button type="submit">Search</button>
-    </form>
+    <form class="search" role="search"><input type="search" placeholder="Search" aria-label="Search events"></form>
+    <div class="grid" id="egrid"></div>
   </section>
 
 <style>
-.vwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
-.map{min-height:460px}
-.vlist{display:grid;gap:14px;grid-auto-rows:1fr}
-.vlist .rect{min-height:96px}
-.detail{grid-column:1/-1;height:200px}
-@media(max-width:760px){.vwrap{grid-template-columns:1fr}.map{min-height:300px}}
+.map{width:min(100%,760px);aspect-ratio:1/1;margin:0 auto;background:#bdbdbd;border-radius:4px}
 </style>
   <section class="panel" id="p-venues" role="tabpanel" aria-labelledby="t-venues" hidden>
+    <form class="search" role="search"><input type="search" placeholder="Search" aria-label="Search venues"></form>
+    <div class="map"></div>
   </section>
+</div>
+
+<style>
+.fade{position:fixed;left:0;right:0;bottom:0;height:90px;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.55));display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;pointer-events:none;transition:opacity .25s;z-index:5}
+.fade.off{opacity:0}
+.fade button{pointer-events:auto;background:none;border:0;padding:8px;cursor:pointer;display:grid;place-items:center}
+.fade svg{width:26px;height:16px}
+</style>
+<div class="fade off" id="fade">
+  <button id="down" aria-label="Scroll down"><svg viewBox="0 0 26 16"><path d="M0 0h26L13 16z" fill="#fff"/></svg></button>
 </div>
 
 <script>
 {
   const $ = s => document.querySelector(s);
+  $('#egrid').innerHTML = '<div class="card"></div>'.repeat(12);
 
   const tabs = {events: [$('#t-events'), $('#p-events')], venues: [$('#t-venues'), $('#p-venues')]};
   const setTab = name => {
@@ -101,24 +124,32 @@ button,select,input{font:inherit;color:inherit}
     }
   };
 
+  const fade = $('#fade');
+  const updateFade = () => {
+    const onCity = !$('#city-page').hidden;
+    const more = document.documentElement.scrollHeight - (window.scrollY + innerHeight) > 24;
+    fade.classList.toggle('off', !(onCity && more));
+  };
+
   const route = () => {
     const m = location.hash.slice(1).match(/^(seattle)(?:-(events|venues))?$/);
     if (m) {
       $('#home').hidden = true;
       $('#city-page').hidden = false;
-      $('#cityname').textContent = m[1];
       setTab(m[2] || 'events');
-      $('#city').value = m[1];
+      $('#city-top').value = m[1];
     } else {
       $('#home').hidden = false;
       $('#city-page').hidden = true;
-      $('#city').value = '';
+      $('#city-home').value = '';
     }
     window.scrollTo(0, 0);
+    requestAnimationFrame(updateFade);
   };
 
-  $('#city').addEventListener('change', e => { if (e.target.value) location.hash = e.target.value; });
-  $('#back').addEventListener('click', () => { location.hash = ''; route(); });
+  const go = e => { location.hash = e.target.value || ''; if (!e.target.value) route(); };
+  $('#city-home').addEventListener('change', go);
+  $('#city-top').addEventListener('change', go);
   $('#t-events').addEventListener('click', () => { location.hash = 'seattle-events'; });
   $('#t-venues').addEventListener('click', () => { location.hash = 'seattle-venues'; });
   document.querySelector('.tabs').addEventListener('keydown', e => {
@@ -127,7 +158,11 @@ button,select,input{font:inherit;color:inherit}
       location.hash = 'seattle-' + next; tabs[next][0].focus();
     }
   });
-  $('#sform').addEventListener('submit', e => e.preventDefault());
+  for (const f of document.querySelectorAll('.search')) f.addEventListener('submit', e => e.preventDefault());
+  $('#down').addEventListener('click', () => window.scrollBy({top: innerHeight * 0.8, behavior: 'smooth'}));
+  addEventListener('scroll', updateFade, {passive: true});
+  const ro = new ResizeObserver(updateFade);
+  ro.observe(document.body);
   addEventListener('hashchange', route);
   route();
 }
