@@ -78,7 +78,7 @@ button,select,input{font:inherit;color:inherit}
       </span>
       <span>scene</span>
     </h1>
-    <a class="addlink" href="#seattle-manage">Manage<span class="hide-sm"> events</span></a>
+    <a class="addlink" href="#seattle-manage">Admin</a>
   </header>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" id="t-events" aria-controls="p-events" aria-selected="true">Events</button>
@@ -164,14 +164,19 @@ legend{font-weight:700;padding:0 6px}
 .va-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 .va-acts input{width:190px;min-height:40px;font-size:16px;padding:6px 10px;border:1.5px solid #000;border-radius:6px}
 .va-acts button{min-height:40px;padding:0 14px;border-radius:999px;font-weight:700;cursor:pointer;border:1.5px solid #000;background:none}
-.va-acts .save{background:var(--card);border-color:var(--card);color:#fff}
+.va-acts .save,.va-acts .yes{background:var(--card);border-color:var(--card);color:#fff}
+.va-acts .del{border-color:var(--card);color:var(--card)}
+.va-confirm{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px dashed #000;font-size:14px}
+.va-confirm div{display:flex;gap:6px}
+.va-confirm button{min-height:40px;padding:0 14px;border-radius:999px;font-weight:700;cursor:pointer;border:1.5px solid #000;background:none}
+.va-confirm .yes{background:var(--card);border-color:var(--card);color:#fff}
 @media(max-width:600px){.va{grid-template-columns:1fr}.va-acts{justify-content:flex-start}}
 .who{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;font-size:14px}
 </style>
     <div id="submit-view" hidden>
       <div class="sub">
         <button class="back" id="back2">← All events</button>
-        <h2>Manage events</h2>
+        <h2>Admin</h2>
         <p class="msg" id="sub-off" hidden>The form works once the database is connected (add your Supabase URL and key to this file).</p>
 
         <form id="login" hidden>
@@ -186,7 +191,7 @@ legend{font-weight:700;padding:0 6px}
           <div class="mtabs" role="tablist">
             <button class="mtab" role="tab" id="m-add" aria-selected="true">Add event</button>
             <button class="mtab" role="tab" id="m-remove" aria-selected="false">Remove events</button>
-            <button class="mtab" role="tab" id="m-venues" aria-selected="false">Venue locations</button>
+            <button class="mtab" role="tab" id="m-venues" aria-selected="false">Venues</button>
           </div>
           <div id="venues-pane" hidden>
             <button type="button" class="btn" id="va-all" style="margin-bottom:14px">Find all missing locations</button>
@@ -198,7 +203,7 @@ legend{font-weight:700;padding:0 6px}
             <div class="rm-list" id="rm-list"></div>
           </div>
           <form id="ev-form" novalidate>
-            <div class="f"><label for="e-title">Show name</label><input id="e-title" maxlength="140"><small>If blank, the headliner is used.</small></div>
+            <div class="f"><label for="e-title">Show name</label><input id="e-title" maxlength="140"><small>Optional. If blank, the headliner is used.</small></div>
             <div class="f"><label for="e-lineup">Lineup <span class="req">*</span></label><input id="e-lineup" required maxlength="400"><small>Separate bands with commas, headliner first.</small></div>
             <div class="row">
               <div class="f"><label for="e-date">Date <span class="req">*</span></label><input id="e-date" type="date" required></div>
@@ -660,7 +665,7 @@ legend{font-weight:700;padding:0 6px}
     const mk = markers.get(id);
     if (!mk) {
       const sm = btn.querySelector('small');
-      if (!btn.querySelector('.noloc')) sm.insertAdjacentHTML('afterend', '<small class="noloc" style="color:var(--card)">This venue doesn’t have a map location yet. Add one under Manage → Venue locations.</small>');
+      if (!btn.querySelector('.noloc')) sm.insertAdjacentHTML('afterend', '<small class="noloc" style="color:var(--card)">This venue doesn’t have a map location yet. Add one under Admin → Venues.</small>');
       return;
     }
     if (mk && map) {
@@ -678,6 +683,7 @@ legend{font-weight:700;padding:0 6px}
           <input aria-label="Latitude, longitude for ${esc(v.name)}" placeholder="47.6145, -122.3195" value="${hasLoc(v) ? esc(v.lat + ', ' + v.lng) : ''}">
           <button type="button" class="find">Find</button>
           <button type="button" class="save">Save</button>
+          <button type="button" class="del">Remove</button>
         </div>
       </div>`).join('') : '<p class="empty">No venues yet. They’re added from the Add event form.</p>';
   };
@@ -689,8 +695,34 @@ legend{font-weight:700;padding:0 6px}
     const v = allVenues.find(x => Number(x.id) === id);
     const input = row.querySelector('input');
     const btn = e.target;
+    if (btn.classList.contains('del')) {
+      if (row.querySelector('.va-confirm')) return;
+      const n = events.filter(x => Number(x.venue_id) === id).length;
+      row.insertAdjacentHTML('beforeend', `<div class="va-confirm"><span>Remove ${esc(v.name)}?${n ? ` ${n} event${n === 1 ? '' : 's'} at this venue will stay up but show “Venue TBA”.` : ''}</span><div><button type="button" class="yes">Yes, remove</button><button type="button" class="no">Cancel</button></div></div>`);
+      return;
+    }
+    if (btn.classList.contains('no')) { row.querySelector('.va-confirm').remove(); return; }
     btn.disabled = true;
     show($('#va-msg'), '');
+    if (btn.classList.contains('yes')) {
+      btn.textContent = 'Removing…';
+      const {error} = await db.from('venues').delete().eq('id', id);
+      allVenues = await loadAllVenues();
+      if (!error && !allVenues.some(x => Number(x.id) === id)) {
+        events = await loadEvents();
+        venues = [];
+        renderGrid();
+        renderVenueAdmin();
+        renderVenues(true);
+        show($('#va-msg'), `${v.name} was removed.`);
+      } else {
+        if (error) console.error(error);
+        btn.disabled = false;
+        btn.textContent = 'Yes, remove';
+        show($('#va-msg'), error ? 'Couldn’t remove it: ' + error.message : 'It didn’t go through. Run add-venue-delete.sql in Supabase to allow removing venues.');
+      }
+      return;
+    }
     if (btn.classList.contains('find')) {
       btn.textContent = 'Finding…';
       const loc = await geocode(v.name, v.address, v.city);
