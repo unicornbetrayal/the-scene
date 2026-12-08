@@ -23,11 +23,11 @@ button,select,input{font:inherit;color:inherit}
 #home{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--body)}
 .hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.15em .3em;margin:0;font:400 clamp(64px,14vw,180px)/1 "Bebas Neue",Impact,sans-serif;text-transform:uppercase}
 .sel{position:relative;display:inline-flex;align-items:center}
-.sel select{appearance:none;-webkit-appearance:none;outline:none;-webkit-tap-highlight-color:transparent;background:var(--gray);border:0;border-radius:999px;cursor:pointer;font-family:"Bebas Neue",Impact,sans-serif;text-transform:uppercase;color:#000}
+.sel select{appearance:none;-webkit-appearance:none;outline:none;-webkit-tap-highlight-color:transparent;background:var(--gray);border:0;border-radius:999px;cursor:pointer;font-family:Roboto,system-ui,sans-serif;font-weight:900;letter-spacing:-.04em;color:#000}
 .sel select:focus,.sel select:active{outline:none;box-shadow:none}
 .sel select option{font:500 16px Roboto,sans-serif;text-transform:none;background:#fff;color:#000}
 .sel svg{position:absolute;pointer-events:none}
-.hero .sel select{font-size:1em;line-height:1;padding:.04em 1.1em 0 .3em;min-width:3.2em}
+.hero .sel select{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:0;text-transform:uppercase;font-size:1em;line-height:1;padding:.04em 1.1em 0 .3em;min-width:3.2em}
 .hero .sel svg{right:.25em;width:.5em;height:.5em}
 </style>
 <main id="home">
@@ -51,7 +51,7 @@ button,select,input{font:inherit;color:inherit}
 .addlink:hover{background:#000;color:var(--top)}
 @media(max-width:520px){.topbar{padding:0 8px}.logo{font-size:24px;gap:6px}.logo .sel select{font-size:17px;min-width:0;padding:3px 26px 0 9px}.logo .sel svg{width:16px;height:16px}.addlink{font-size:13px;padding:5px 10px}.hide-sm{display:none}}
 .logo{display:flex;align-items:center;gap:10px;margin:0;font:400 30px/1 "Bebas Neue",Impact,sans-serif;text-transform:uppercase}
-.logo .sel select{font-size:20px;line-height:1;height:26px;padding:3px 30px 0 12px;width:auto;min-width:110px}
+.logo .sel select{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:0;text-transform:uppercase;font-size:20px;line-height:1;height:26px;padding:3px 30px 0 12px;width:auto;min-width:110px}
 .logo .sel svg{right:6px;width:18px;height:18px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--top)}
 .tab{height:60px;background:var(--top);border:1px solid transparent;border-bottom-color:#000;font:900 clamp(24px,3.4vw,38px)/1 Roboto,sans-serif;letter-spacing:-.01em;cursor:pointer;color:#6e6e6e}
@@ -91,7 +91,7 @@ button,select,input{font:inherit;color:inherit}
 .card:hover{transform:translateY(-2px)}
 .poster{aspect-ratio:4/5;width:100%;object-fit:cover;border-radius:2px;background:var(--card-dk);display:block}
 .ctext{padding:10px 12px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
-.cdate{font:400 20px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.02em;color:var(--top)}
+.cdate{font:700 14px/1.2 Roboto,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--top)}
 .chead{font-weight:900;font-size:clamp(17px,1.7vw,22px);line-height:1.1;overflow-wrap:anywhere}
 .csup{font-size:14px;line-height:1.3;opacity:.85;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .cmeta{margin-top:auto;font-size:13px;line-height:1.35;opacity:.9}
@@ -110,7 +110,7 @@ button,select,input{font:inherit;color:inherit}
 .detail{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(20px,4vw,48px);max-width:1100px;margin:0 auto}
 .detail .poster{border:3px solid var(--card);border-radius:4px}
 .dinfo h2{margin:6px 0 10px;font-size:clamp(32px,4.5vw,52px);line-height:1.05;font-weight:900;text-wrap:balance}
-.ddate{font:400 26px/1 "Bebas Neue",Impact,sans-serif;color:var(--card)}
+.ddate{font:700 20px/1.2 Roboto,system-ui,sans-serif;color:var(--card)}
 .dsup{font-size:18px;margin:0 0 20px}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0 0 20px}
 .facts dt{font-weight:700}.facts dd{margin:0}
@@ -198,12 +198,12 @@ legend{font-weight:700;padding:0 6px}
             <div class="rm-list" id="rm-list"></div>
           </div>
           <form id="ev-form" novalidate>
-            <div class="f"><label for="e-title">Show name</label><input id="e-title" maxlength="140"><small>Optional. If blank, the headliner is used.</small></div>
+            <div class="f"><label for="e-title">Show name</label><input id="e-title" maxlength="140"><small>If blank, the headliner is used.</small></div>
             <div class="f"><label for="e-lineup">Lineup <span class="req">*</span></label><input id="e-lineup" required maxlength="400"><small>Separate bands with commas, headliner first.</small></div>
             <div class="row">
               <div class="f"><label for="e-date">Date <span class="req">*</span></label><input id="e-date" type="date" required></div>
-              <div class="f"><label for="e-doors">Doors</label><input id="e-doors" placeholder="7:00 PM" maxlength="20"></div>
-              <div class="f"><label for="e-show">Show</label><input id="e-show" placeholder="8:00 PM" maxlength="20"></div>
+              <div class="f"><label for="e-doors">Doors</label><input id="e-doors" maxlength="20"></div>
+              <div class="f"><label for="e-show">Show</label><input id="e-show" maxlength="20"></div>
             </div>
             <div class="f"><label for="e-venue">Venue</label>
               <select id="e-venue"></select>
@@ -218,12 +218,11 @@ legend{font-weight:700;padding:0 6px}
             </fieldset>
             <div class="f" id="note-wrap" hidden><label for="e-note">Venue note</label><input id="e-note" placeholder="DM for address" maxlength="140"></div>
             <div class="row">
-              <div class="f"><label for="e-price">Price</label><input id="e-price" placeholder="$15" maxlength="40"></div>
-              <div class="f"><label for="e-ages">Ages</label><input id="e-ages" list="ages-list" placeholder="All ages" maxlength="20">
-                <datalist id="ages-list"><option value="All ages"><option value="18+"><option value="21+"></datalist></div>
+              <div class="f"><label for="e-price">Price</label><input id="e-price" maxlength="40"></div>
+              <div class="f"><label for="e-ages">Ages</label><select id="e-ages"><option value=""></option><option>All ages</option><option>18+</option><option>21+</option></select></div>
             </div>
-            <div class="f"><label for="e-tags">Tags</label><input id="e-tags" placeholder="punk, hardcore" maxlength="200"><small>Separate with commas.</small></div>
-            <div class="f"><label for="e-tix">Ticket link</label><input id="e-tix" type="url" placeholder="https://" maxlength="500"></div>
+            <div class="f"><label for="e-tags">Tags</label><input id="e-tags" placeholder="e.g. punk, hardcore, experimental" maxlength="200"><small>Separate with commas.</small></div>
+            <div class="f"><label for="e-tix">Ticket link</label><input id="e-tix" type="url" maxlength="500"></div>
             <div class="f"><label for="e-details">Details</label><textarea id="e-details" maxlength="2000"></textarea></div>
             <div class="f"><span style="font-weight:700">Poster</span>
               <label class="drop" id="drop">
@@ -328,7 +327,7 @@ legend{font-weight:700;padding:0 6px}
       console.log('Loaded ' + data.length + ' events from Supabase');
       return data;
     } catch (err) {
-      console.error('Could not load events from Supabase:', err);
+      console.warn('Could not load events from Supabase, showing sample data instead: ' + (err && (err.message || err.details || err.hint) || String(err)));
       return SAMPLE;
     }
   };
@@ -569,7 +568,7 @@ legend{font-weight:700;padding:0 6px}
       if (error) throw error;
       return data;
     } catch (err) {
-      console.error('Could not load venues from Supabase:', err);
+      console.warn('Could not load venues from Supabase, showing sample data instead: ' + (err && (err.message || err.details || err.hint) || String(err)));
       return SAMPLE_VENUES;
     }
   };
