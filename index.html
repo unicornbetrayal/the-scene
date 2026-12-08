@@ -64,6 +64,22 @@ button,select,input{font:inherit;color:inherit}
 .search input{width:100%;height:30px;font-size:16px;padding:0 12px 0 32px;border:0;border-radius:6px;background:#f6f6f4 no-repeat 10px 50%/15px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2.2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E")}
 .search input::placeholder{color:#777}
 .search input:focus{outline:2px solid #000}
+.filterwrap{position:relative;max-width:400px;margin:0 auto 28px}
+.filterwrap .search{margin:0;max-width:none;gap:6px}
+.fbtn{flex:none;height:30px;padding:0 10px;border:0;border-radius:6px;background:#f6f6f4;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;cursor:pointer;color:#333}
+.fbtn svg{width:15px;height:15px}
+.fbtn[data-on=true]{background:#000;color:var(--body)}
+.fbtn .n{font-weight:700}
+.fpanel{position:absolute;top:38px;right:0;width:min(340px,calc(100vw - 36px));background:#fff;border:1.5px solid #000;border-radius:8px;padding:14px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.fpanel h3{margin:0 0 10px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid #000;background:#fff;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--card);border-color:var(--card);color:#fff}
+.chip small{opacity:.7;margin-left:4px}
+.ffoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:#555}
+.ffoot button{background:none;border:0;font-weight:700;cursor:pointer;text-decoration:underline;padding:6px 0}
+.active-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:-16px auto 24px;max-width:700px}
+.active-tags button{min-height:30px;padding:0 10px 0 12px;border-radius:999px;border:0;background:var(--card);color:#fff;font-size:13px;cursor:pointer}
 </style>
 <div id="city-page" hidden>
   <header class="topbar">
@@ -101,7 +117,21 @@ button,select,input{font:inherit;color:inherit}
 </style>
   <section class="panel" id="p-events" role="tabpanel" aria-labelledby="t-events">
     <div id="list-view">
-      <form class="search" role="search" id="sform"><input id="q" type="search" placeholder="Search" aria-label="Search events by band, venue or tag"></form>
+      <div class="filterwrap">
+        <form class="search" role="search" id="sform">
+          <input id="q" type="search" placeholder="Search" aria-label="Search events by band, venue or tag">
+          <button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel" data-on="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 5h18M6.5 12h11M10 19h4"/></svg>
+            <span>Filter</span><span class="n" id="fcount"></span>
+          </button>
+        </form>
+        <div class="fpanel" id="fpanel" hidden>
+          <h3>Filter by tag</h3>
+          <div class="chips" id="chips"></div>
+          <div class="ffoot"><span id="fnote"></span><button type="button" id="fclear">Clear</button></div>
+        </div>
+      </div>
+      <div class="active-tags" id="active-tags"></div>
       <div class="grid" id="egrid"></div>
     </div>
 
@@ -115,7 +145,8 @@ button,select,input{font:inherit;color:inherit}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0 0 20px}
 .facts dt{font-weight:700}.facts dd{margin:0}
 .dtags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
-.dtags span{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--top)}
+.dtags button{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--top);border:0;cursor:pointer}
+.dtags button:hover{background:#000;color:var(--top)}
 .tix{display:inline-block;background:var(--card);color:#fff;font-weight:700;padding:12px 22px;border-radius:999px;text-decoration:none}
 .dnotes{margin-top:20px;max-width:60ch;white-space:pre-line}
 @media(max-width:700px){.detail{grid-template-columns:1fr}.detail .poster{max-width:420px}}
@@ -337,9 +368,51 @@ legend{font-weight:700;padding:0 6px}
     }
   };
 
+  // ---- Tag filter ----
+  const picked = new Set();
+  const tagsOf = e => split(e.tags).map(t => t.toLowerCase());
+  const allTags = () => {
+    const counts = new Map();
+    for (const e of events) for (const t of new Set(tagsOf(e))) counts.set(t, (counts.get(t) || 0) + 1);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  };
+  const renderFilter = () => {
+    const tags = allTags();
+    for (const t of [...picked]) if (!tags.some(([x]) => x === t)) picked.delete(t);
+    $('#chips').innerHTML = tags.length
+      ? tags.map(([t, n]) => `<button type="button" class="chip" data-tag="${esc(t)}" aria-pressed="${picked.has(t)}">${esc(t)}<small>${n}</small></button>`).join('')
+      : '<span style="color:#555;font-size:14px">No tags yet. Add some when you post an event.</span>';
+    $('#fnote').textContent = picked.size ? 'Showing events with any selected tag' : '';
+    $('#fcount').textContent = picked.size ? '(' + picked.size + ')' : '';
+    $('#fbtn').dataset.on = picked.size > 0;
+    $('#active-tags').innerHTML = [...picked].map(t => `<button type="button" data-tag="${esc(t)}" aria-label="Remove ${esc(t)} filter">${esc(t)} ✕</button>`).join('');
+  };
+  const togglePanel = open => {
+    $('#fpanel').hidden = !open;
+    $('#fbtn').setAttribute('aria-expanded', open);
+    if (open) renderFilter();
+  };
+  const toggleTag = t => { picked.has(t) ? picked.delete(t) : picked.add(t); renderFilter(); renderGrid(); };
+
+  $('#fbtn').addEventListener('click', e => { e.stopPropagation(); togglePanel($('#fpanel').hidden); });
+  $('#fpanel').addEventListener('click', e => e.stopPropagation());
+  $('#chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) toggleTag(c.dataset.tag); });
+  $('#fclear').addEventListener('click', () => { picked.clear(); renderFilter(); renderGrid(); });
+  $('#active-tags').addEventListener('click', e => { const b = e.target.closest('button'); if (b) toggleTag(b.dataset.tag); });
+  document.addEventListener('click', e => { if (!$('#fpanel').hidden && !e.target.closest('.filterwrap')) togglePanel(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#fpanel').hidden) { togglePanel(false); $('#fbtn').focus(); } });
+  $('#detail').addEventListener('click', e => {
+    const b = e.target.closest('.dtags button');
+    if (!b) return;
+    picked.clear(); picked.add(b.dataset.tag); $('#q').value = '';
+    renderFilter(); renderGrid();
+    location.hash = 'seattle-events';
+  });
+
   const renderGrid = () => {
     const q = $('#q').value.trim().toLowerCase();
-    const list = events.filter(e => !q || [e.title, e.lineup, e.tags, venueName(e), e.venue_note].join(' ').toLowerCase().includes(q));
+    const list = events.filter(e => (!q || [e.title, e.lineup, e.tags, venueName(e), e.venue_note].join(' ').toLowerCase().includes(q))
+      && (!picked.size || tagsOf(e).some(t => picked.has(t))));
     $('#egrid').innerHTML = list.length ? list.map(e => {
       const bands = split(e.lineup);
       const head = e.title || bands[0] || '';
@@ -354,7 +427,7 @@ legend{font-weight:700;padding:0 6px}
           <div class="cmeta">${esc(venueName(e))}${meta ? '<br>' + esc(meta) : ''}</div>
         </div>
       </a>`;
-    }).join('') : `<p class="empty">${q ? 'No events match that search.' : 'No events yet.'}</p>`;
+    }).join('') : `<p class="empty">${q || picked.size ? 'No events match that search.' : 'No events yet.'}</p>`;
     requestAnimationFrame(updateFade);
   };
 
@@ -375,7 +448,7 @@ legend{font-weight:700;padding:0 6px}
         <h2>${esc(e.title || split(e.lineup)[0] || '')}</h2>
         <p class="dsup">${esc(split(e.lineup).join(' · '))}</p>
         <dl class="facts">${facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl>
-        ${split(e.tags).length ? `<div class="dtags">${split(e.tags).map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+        ${split(e.tags).length ? `<div class="dtags">${split(e.tags).map(t => `<button type="button" data-tag="${esc(t.toLowerCase())}" title="See all ${esc(t)} events">${esc(t)}</button>`).join('')}</div>` : ''}
         ${tix ? `<a class="tix" href="${esc(tix)}" target="_blank" rel="noopener">Tickets</a>` : ''}
         ${e.details ? `<p class="dnotes">${esc(e.details)}</p>` : ''}
       </div>
