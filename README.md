@@ -13,7 +13,7 @@ https://thescene.cc
 - `js/app.js`: page switching and start-up
 - `js/data.js`: loads data from Supabase
 - `js/utils.js`: helper functions
-- `sql/`: database setup
+- `sql/`: database setup (does not need to be used if you are only changing the front-end)
 
 ## Run locally
 
