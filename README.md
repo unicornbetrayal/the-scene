@@ -11,5 +11,10 @@ https://thescene.cc
 - `js/venues.js`: venues tab and map
 - `js/admin.js`: admin page
 - `js/app.js`: page switching and start-up
-- `js/data.js`, `js/utils.js`, `js/sample-data.js`: shared code
+- `js/data.js`: loads data from Supabase
+- `js/utils.js`: helper functions
 - `sql/`: database setup
+
+## Run locally
+
+Open `index.html` with the VS Code Live Server extension. Opening the file directly will work but it won't load the map.
