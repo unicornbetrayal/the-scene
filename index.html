@@ -1,911 +1,266 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Scene</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<style>
-:root{color-scheme:light;--top:#FFC8A1;--body:#FFF5DA;--card:#800020;--card-dk:#5c0017;--ink:#000;--gray:#d6d6d6}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--body);color:var(--ink);font:16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
-button,select,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid #000;outline-offset:2px}
-[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Scene</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
-<style>
-#home{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--body)}
-.hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.15em .3em;margin:0;font:400 clamp(64px,14vw,180px)/1 "Bebas Neue",Impact,sans-serif;text-transform:uppercase}
-.sel{position:relative;display:inline-flex;align-items:center}
-.sel select{appearance:none;-webkit-appearance:none;outline:none;-webkit-tap-highlight-color:transparent;background:var(--gray);border:0;border-radius:999px;cursor:pointer;font-family:Roboto,system-ui,sans-serif;font-weight:900;letter-spacing:-.04em;color:#000}
-.sel select:focus,.sel select:active{outline:none;box-shadow:none}
-.sel select option{font:500 16px Roboto,sans-serif;text-transform:none;background:#fff;color:#000}
-.sel svg{position:absolute;pointer-events:none}
-.hero .sel select{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:0;text-transform:uppercase;font-size:1em;line-height:1;padding:.04em 1.1em 0 .3em;min-width:3.2em}
-.hero .sel svg{right:.25em;width:.5em;height:.5em}
-</style>
-<main id="home">
-  <h1 class="hero">
-    <span>the</span>
-    <span class="sel">
-      <select id="city-home" aria-label="Choose a city">
-        <option value="" selected></option>
-        <option value="seattle">seattle</option>
-      </select>
-      <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m7.5 10 4.5 4.5 4.5-4.5"/></svg>
-    </span>
-    <span>scene</span>
-  </h1>
-</main>
-
-<style>
-#city-page{min-height:100vh;display:flex;flex-direction:column}
-.topbar{background:var(--top);height:46px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px}
-.addlink{font-weight:700;font-size:14px;color:#000;text-decoration:none;padding:6px 12px;border:1.5px solid #000;border-radius:999px;white-space:nowrap}
-.addlink:hover{background:#000;color:var(--top)}
-@media(max-width:520px){.topbar{padding:0 8px}.logo{font-size:24px;gap:6px}.logo .sel select{font-size:17px;min-width:0;padding:3px 26px 0 9px}.logo .sel svg{width:16px;height:16px}.addlink{font-size:13px;padding:5px 10px}.hide-sm{display:none}}
-.logo{display:flex;align-items:center;gap:10px;margin:0;font:400 30px/1 "Bebas Neue",Impact,sans-serif;text-transform:uppercase}
-.logo .sel select{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:0;text-transform:uppercase;font-size:20px;line-height:1;height:26px;padding:3px 30px 0 12px;width:auto;min-width:110px}
-.logo .sel svg{right:6px;width:18px;height:18px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--top)}
-.tab{height:60px;background:var(--top);border:1px solid transparent;border-bottom-color:#000;font:900 clamp(24px,3.4vw,38px)/1 Roboto,sans-serif;letter-spacing:-.01em;cursor:pointer;color:#6e6e6e}
-.tab:hover{color:#000}
-.tab[aria-selected=true]{background:var(--body);color:#000;border-color:#000;border-bottom-color:transparent}
-.tab:first-child[aria-selected=true]{border-left-color:transparent}
-.tab:last-child[aria-selected=true]{border-right-color:transparent}
-.panel{flex:1;width:100%;padding:22px 18px 120px}
-.search{display:flex;justify-content:center;margin:0 auto 28px;max-width:400px}
-.search input{width:100%;height:30px;font-size:16px;padding:0 12px 0 32px;border:0;border-radius:6px;background:#f6f6f4 no-repeat 10px 50%/15px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2.2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E")}
-.search input::placeholder{color:#777}
-.search input:focus{outline:2px solid #000}
-.filterwrap{position:relative;max-width:400px;margin:0 auto 28px}
-.filterwrap .search{margin:0;max-width:none;gap:6px}
-.fbtn{flex:none;height:30px;padding:0 10px;border:0;border-radius:6px;background:#f6f6f4;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;cursor:pointer;color:#333}
-.fbtn svg{width:15px;height:15px}
-.fbtn[data-on=true]{background:#000;color:var(--body)}
-.fbtn .n{font-weight:700}
-.fpanel{position:absolute;top:38px;right:0;width:min(340px,calc(100vw - 36px));background:#fff;border:1.5px solid #000;border-radius:8px;padding:14px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.12)}
-.fpanel h3{margin:0 0 10px;font-size:15px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid #000;background:#fff;font-size:14px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--card);border-color:var(--card);color:#fff}
-.chip small{opacity:.7;margin-left:4px}
-.ffoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:#555}
-.ffoot button{background:none;border:0;font-weight:700;cursor:pointer;text-decoration:underline;padding:6px 0}
-.active-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:-16px auto 24px;max-width:700px}
-.active-tags button{min-height:30px;padding:0 10px 0 12px;border-radius:999px;border:0;background:var(--card);color:#fff;font-size:13px;cursor:pointer}
-</style>
-<div id="city-page" hidden>
-  <header class="topbar">
-    <h1 class="logo">
+  <!-- Home: "the [city] scene" -->
+  <main id="home">
+    <h1 class="home-title">
       <span>the</span>
-      <span class="sel">
-        <select id="city-top" aria-label="Choose a city">
-          <option value="">&nbsp;</option>
+      <span class="city-select">
+        <select id="city-select-home" aria-label="Choose a city">
+          <option value="" selected></option>
           <option value="seattle">seattle</option>
         </select>
         <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m7.5 10 4.5 4.5 4.5-4.5"/></svg>
       </span>
       <span>scene</span>
     </h1>
-    <a class="addlink" href="#seattle-manage">Admin</a>
-  </header>
-  <nav class="tabs" role="tablist">
-    <button class="tab" role="tab" id="t-events" aria-controls="p-events" aria-selected="true">Events</button>
-    <button class="tab" role="tab" id="t-venues" aria-controls="p-venues" aria-selected="false">Venues</button>
-  </nav>
+  </main>
 
-<style>
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
-.card{display:grid;grid-template-columns:48% 1fr;background:var(--card);border-radius:4px;padding:3px;color:#fff;text-decoration:none;transition:transform .15s}
-.card:hover{transform:translateY(-2px)}
-.poster{aspect-ratio:4/5;width:100%;object-fit:cover;border-radius:2px;background:var(--card-dk);display:block}
-.ctext{padding:10px 12px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
-.cdate{font:700 14px/1.2 Roboto,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--top)}
-.chead{font-weight:900;font-size:clamp(17px,1.7vw,22px);line-height:1.1;overflow-wrap:anywhere}
-.csup{font-size:14px;line-height:1.3;opacity:.85;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.cmeta{margin-top:auto;font-size:13px;line-height:1.35;opacity:.9}
-.empty{grid-column:1/-1;text-align:center;padding:40px 0;color:#555}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}}
-@media(max-width:560px){.grid{grid-template-columns:1fr}}
-</style>
-  <section class="panel" id="p-events" role="tabpanel" aria-labelledby="t-events">
-    <div id="list-view">
-      <div class="filterwrap">
-        <form class="search" role="search" id="sform">
-          <input id="q" type="search" placeholder="Search" aria-label="Search events by band, venue or tag">
-          <button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel" data-on="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 5h18M6.5 12h11M10 19h4"/></svg>
-            <span>Filter</span><span class="n" id="fcount"></span>
-          </button>
-        </form>
-        <div class="fpanel" id="fpanel" hidden>
-          <h3>Filter by tag</h3>
-          <div class="chips" id="chips"></div>
-          <div class="ffoot"><span id="fnote"></span><button type="button" id="fclear">Clear</button></div>
-        </div>
-      </div>
-      <div class="active-tags" id="active-tags"></div>
-      <div class="grid" id="egrid"></div>
-    </div>
+  <!-- City page -->
+  <div id="city-page" hidden>
+    <header class="top-bar">
+      <h1 class="site-logo">
+        <span>the</span>
+        <span class="city-select">
+          <select id="city-select" aria-label="Choose a city">
+            <option value="">&nbsp;</option>
+            <option value="seattle">seattle</option>
+          </select>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m7.5 10 4.5 4.5 4.5-4.5"/></svg>
+        </span>
+        <span>scene</span>
+      </h1>
+      <a class="admin-link" href="#seattle-admin">Admin</a>
+    </header>
 
-<style>
-.back{background:none;border:0;padding:6px 0;margin-bottom:18px;font-weight:700;cursor:pointer}
-.detail{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(20px,4vw,48px);max-width:1100px;margin:0 auto}
-.detail .poster{border:3px solid var(--card);border-radius:4px}
-.dinfo h2{margin:6px 0 10px;font-size:clamp(32px,4.5vw,52px);line-height:1.05;font-weight:900;text-wrap:balance}
-.ddate{font:700 20px/1.2 Roboto,system-ui,sans-serif;color:var(--card)}
-.dsup{font-size:18px;margin:0 0 20px}
-.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0 0 20px}
-.facts dt{font-weight:700}.facts dd{margin:0}
-.dtags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
-.dtags button{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--top);border:0;cursor:pointer}
-.dtags button:hover{background:#000;color:var(--top)}
-.tix{display:inline-block;background:var(--card);color:#fff;font-weight:700;padding:12px 22px;border-radius:999px;text-decoration:none}
-.dnotes{margin-top:20px;max-width:60ch;white-space:pre-line}
-@media(max-width:700px){.detail{grid-template-columns:1fr}.detail .poster{max-width:420px}}
-</style>
-    <div id="detail-view" hidden>
-      <button class="back" id="back">← All events</button>
-      <div id="detail"></div>
-    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-events" aria-controls="panel-events" aria-selected="true">Events</button>
+      <button class="tab" role="tab" id="tab-venues" aria-controls="panel-venues" aria-selected="false">Venues</button>
+    </nav>
 
-<style>
-.sub{max-width:640px;margin:0 auto}
-.sub h2{font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.05;margin:0 0 20px}
-.sub form{display:grid;gap:16px}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
-.f{display:grid;gap:5px}
-.f label{font-weight:700;font-size:15px}
-.f small{color:#555;font-size:13px}
-.f input,.f select,.f textarea{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1.5px solid #000;border-radius:6px;background:#fff}
-.f textarea{min-height:100px;resize:vertical}
-.req{color:var(--card)}
-fieldset{border:1.5px dashed #000;border-radius:6px;padding:12px 14px;margin:0;display:grid;gap:12px}
-legend{font-weight:700;padding:0 6px}
-.drop{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;border:1.5px dashed #000;border-radius:6px;padding:12px;background:#fff;cursor:pointer}
-.drop.over{background:var(--top)}
-.drop .prev{width:120px;aspect-ratio:4/5;border-radius:4px;background:var(--card-dk) center/cover no-repeat}
-.drop input{position:absolute;width:1px;height:1px;opacity:0}
-.btn{min-height:48px;padding:0 26px;border:0;border-radius:999px;background:var(--card);color:#fff;font-weight:700;font-size:16px;cursor:pointer;justify-self:start}
-.btn:disabled{opacity:.6;cursor:wait}
-.btn.ghost{background:none;color:#000;border:1.5px solid #000}
-.msg{padding:10px 14px;border-radius:6px;background:#fff;border-left:4px solid var(--card)}
-.mtabs{display:flex;gap:8px;margin-bottom:22px}
-.mtab{min-height:44px;padding:0 20px;border:1.5px solid #000;border-radius:999px;background:none;font-weight:700;cursor:pointer}
-.mtab[aria-selected=true]{background:#000;color:var(--body)}
-.rm-list{display:grid;gap:12px}
-.rm{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:8px;border-radius:6px;background:#fff;border:1.5px solid #000}
-.rm .poster{width:64px}
-.rm b{display:block;line-height:1.2}
-.rm small{color:#555;font-size:13px}
-.rm-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.rm-acts button{min-height:40px;padding:0 14px;border-radius:999px;font-weight:700;cursor:pointer;border:1.5px solid var(--card);background:none;color:var(--card)}
-.rm-acts .yes{background:var(--card);color:#fff}
-.rm-acts .no{border-color:#000;color:#000}
-@media(max-width:520px){.rm{grid-template-columns:56px minmax(0,1fr)}.rm .poster{width:56px}.rm-acts{grid-column:1/-1;justify-content:flex-start}}
-.va{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center;padding:12px;border-radius:6px;background:#fff;border:1.5px solid #000}
-.va b{display:block;line-height:1.2}.va small{color:#555;font-size:13px}
-.va-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
-.va-acts input{width:190px;min-height:40px;font-size:16px;padding:6px 10px;border:1.5px solid #000;border-radius:6px}
-.va-acts button{min-height:40px;padding:0 14px;border-radius:999px;font-weight:700;cursor:pointer;border:1.5px solid #000;background:none}
-.va-acts .save,.va-acts .yes{background:var(--card);border-color:var(--card);color:#fff}
-.va-acts .del{border-color:var(--card);color:var(--card)}
-.va-confirm{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px dashed #000;font-size:14px}
-.va-confirm div{display:flex;gap:6px}
-.va-confirm button{min-height:40px;padding:0 14px;border-radius:999px;font-weight:700;cursor:pointer;border:1.5px solid #000;background:none}
-.va-confirm .yes{background:var(--card);border-color:var(--card);color:#fff}
-@media(max-width:600px){.va{grid-template-columns:1fr}.va-acts{justify-content:flex-start}}
-.who{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;font-size:14px}
-</style>
-    <div id="submit-view" hidden>
-      <div class="sub">
-        <button class="back" id="back2">← All events</button>
-        <h2>Admin</h2>
-        <p class="msg" id="sub-off" hidden>The form works once the database is connected (add your Supabase URL and key to this file).</p>
+    <!-- Events tab -->
+    <section class="panel" id="panel-events" role="tabpanel" aria-labelledby="tab-events">
 
-        <form id="login" hidden>
-          <input type="text" name="username" autocomplete="username" value="editor@thescene.cc" hidden>
-          <div class="f"><label for="l-pass">Password</label><input id="l-pass" type="password" autocomplete="current-password" required></div>
-          <p class="msg" id="l-msg" hidden></p>
-          <button class="btn" type="submit">Log in</button>
-        </form>
-
-        <div id="editor" hidden>
-          <div class="who"><span>Logged in</span><button class="btn ghost" id="logout" type="button">Log out</button></div>
-          <div class="mtabs" role="tablist">
-            <button class="mtab" role="tab" id="m-add" aria-selected="true">Add event</button>
-            <button class="mtab" role="tab" id="m-remove" aria-selected="false">Remove events</button>
-            <button class="mtab" role="tab" id="m-venues" aria-selected="false">Venues</button>
-          </div>
-          <div id="venues-pane" hidden>
-            <button type="button" class="btn" id="va-all" style="margin-bottom:14px">Find all missing locations</button>
-            <p class="msg" id="va-msg" hidden></p>
-            <div class="rm-list" id="va-list"></div>
-          </div>
-          <div id="remove-pane" hidden>
-            <p class="msg" id="rm-msg" hidden></p>
-            <div class="rm-list" id="rm-list"></div>
-          </div>
-          <form id="ev-form" novalidate>
-            <div class="f"><label for="e-title">Show name</label><input id="e-title" maxlength="140"><small>Optional. If blank, the headliner is used.</small></div>
-            <div class="f"><label for="e-lineup">Lineup <span class="req">*</span></label><input id="e-lineup" required maxlength="400"><small>Separate bands with commas, headliner first.</small></div>
-            <div class="row">
-              <div class="f"><label for="e-date">Date <span class="req">*</span></label><input id="e-date" type="date" required></div>
-              <div class="f"><label for="e-doors">Doors</label><input id="e-doors" maxlength="20"></div>
-              <div class="f"><label for="e-show">Show</label><input id="e-show" maxlength="20"></div>
-            </div>
-            <div class="f"><label for="e-venue">Venue</label>
-              <select id="e-venue"></select>
-            </div>
-            <fieldset id="new-venue" hidden>
-              <legend>New venue</legend>
-              <div class="f"><label for="v-name">Venue name <span class="req">*</span></label><input id="v-name" maxlength="120"></div>
-              <div class="row">
-                <div class="f"><label for="v-addr">Address</label><input id="v-addr" maxlength="200"></div>
-                <div class="f"><label for="v-city">City</label><input id="v-city" value="Seattle" maxlength="60"></div>
-              </div>
-            </fieldset>
-            <div class="f" id="note-wrap" hidden><label for="e-note">Venue note</label><input id="e-note" placeholder="DM for address" maxlength="140"></div>
-            <div class="row">
-              <div class="f"><label for="e-price">Price</label><input id="e-price" maxlength="40"></div>
-              <div class="f"><label for="e-ages">Ages</label><select id="e-ages"><option value=""></option><option>All ages</option><option>18+</option><option>21+</option></select></div>
-            </div>
-            <div class="f"><label for="e-tags">Tags</label><input id="e-tags" placeholder="e.g. punk, hardcore, experimental" maxlength="200"><small>Separate with commas.</small></div>
-            <div class="f"><label for="e-tix">Ticket link</label><input id="e-tix" type="url" maxlength="500"></div>
-            <div class="f"><label for="e-details">Details</label><textarea id="e-details" maxlength="2000"></textarea></div>
-            <div class="f"><span style="font-weight:700">Poster</span>
-              <label class="drop" id="drop">
-                <span class="prev" id="prev"></span>
-                <span><b>Choose a flyer image</b><br><small id="file-name">JPG, PNG, WebP or GIF, up to 10 MB. You can also drag it here.</small></span>
-                <input id="e-poster" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-              </label>
-            </div>
-            <p class="msg" id="f-msg" hidden></p>
-            <button class="btn" id="f-btn" type="submit">Post event</button>
+      <div id="events-list-view">
+        <div class="search-area">
+          <form class="search" role="search">
+            <input id="event-search" type="search" placeholder="Search" aria-label="Search events by band, venue or tag">
+            <button type="button" class="filter-button" id="filter-button" aria-expanded="false" aria-controls="filter-panel">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 5h18M6.5 12h11M10 19h4"/></svg>
+              <span>Filter</span>
+              <span class="filter-count" id="filter-count"></span>
+            </button>
           </form>
+
+          <div class="filter-panel" id="filter-panel" hidden>
+            <h3>Filter by tag</h3>
+            <div class="tag-chips" id="tag-chips"></div>
+            <div class="filter-footer">
+              <span id="filter-note"></span>
+              <button type="button" id="filter-clear">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="active-tags" id="active-tags"></div>
+        <div class="event-grid" id="event-grid"></div>
+      </div>
+
+      <div id="event-detail-view" hidden>
+        <button class="back-link" id="detail-back">← All events</button>
+        <div id="event-detail"></div>
+      </div>
+
+      <!-- Admin -->
+      <div id="admin-view" hidden>
+        <div class="admin">
+          <button class="back-link" id="admin-back">← All events</button>
+          <h2>Admin</h2>
+
+          <p class="message" id="admin-offline" hidden>
+            Admin works once the database is connected. Add your Supabase URL and key to js/config.js.
+          </p>
+
+          <form id="login-form" hidden>
+            <input type="text" name="username" autocomplete="username" value="editor@thescene.cc" hidden>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <input id="login-password" type="password" autocomplete="current-password" required>
+            </div>
+            <p class="message" id="login-message" hidden></p>
+            <button class="button" type="submit">Log in</button>
+          </form>
+
+          <div id="admin-panel" hidden>
+            <div class="admin-status">
+              <span>Logged in</span>
+              <button class="button button-outline" id="logout-button" type="button">Log out</button>
+            </div>
+
+            <div class="admin-tabs" role="tablist">
+              <button class="admin-tab" role="tab" id="admin-tab-add" aria-selected="true">Add event</button>
+              <button class="admin-tab" role="tab" id="admin-tab-remove" aria-selected="false">Remove events</button>
+              <button class="admin-tab" role="tab" id="admin-tab-venues" aria-selected="false">Venues</button>
+            </div>
+
+            <form id="event-form" novalidate>
+              <div class="field">
+                <label for="event-title">Show name</label>
+                <input id="event-title" maxlength="140">
+                <small>Optional. If blank, the headliner is used.</small>
+              </div>
+
+              <div class="field">
+                <label for="event-lineup">Lineup <span class="required">*</span></label>
+                <input id="event-lineup" required maxlength="400">
+                <small>Separate bands with commas, headliner first.</small>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="event-date">Date <span class="required">*</span></label>
+                  <input id="event-date" type="date" required>
+                </div>
+                <div class="field">
+                  <label for="event-doors">Doors</label>
+                  <input id="event-doors" maxlength="20">
+                </div>
+                <div class="field">
+                  <label for="event-show">Show</label>
+                  <input id="event-show" maxlength="20">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="event-venue">Venue</label>
+                <select id="event-venue"></select>
+              </div>
+
+              <fieldset id="new-venue-fields" hidden>
+                <legend>New venue</legend>
+                <div class="field">
+                  <label for="venue-name">Venue name <span class="required">*</span></label>
+                  <input id="venue-name" maxlength="120">
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="venue-address">Address</label>
+                    <input id="venue-address" maxlength="200">
+                  </div>
+                  <div class="field">
+                    <label for="venue-city">City</label>
+                    <input id="venue-city" value="Seattle" maxlength="60">
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="field" id="venue-note-field" hidden>
+                <label for="venue-note">Venue note</label>
+                <input id="venue-note" placeholder="DM for address" maxlength="140">
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="event-price">Price</label>
+                  <input id="event-price" maxlength="40">
+                </div>
+                <div class="field">
+                  <label for="event-ages">Ages</label>
+                  <select id="event-ages">
+                    <option value=""></option>
+                    <option>All ages</option>
+                    <option>18+</option>
+                    <option>21+</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="event-tags">Tags</label>
+                <input id="event-tags" placeholder="e.g. punk, hardcore, experimental" maxlength="200">
+                <small>Separate with commas.</small>
+              </div>
+
+              <div class="field">
+                <label for="event-tickets">Ticket link</label>
+                <input id="event-tickets" type="url" maxlength="500">
+              </div>
+
+              <div class="field">
+                <label for="event-details">Details</label>
+                <textarea id="event-details" maxlength="2000"></textarea>
+              </div>
+
+              <div class="field">
+                <span class="field-label">Poster</span>
+                <label class="poster-drop" id="poster-drop">
+                  <span class="poster-preview" id="poster-preview"></span>
+                  <span>
+                    <b>Choose a flyer image</b><br>
+                    <small id="poster-file-name">JPG, PNG, WebP or GIF, up to 10 MB. You can also drag it here.</small>
+                  </span>
+                  <input id="poster-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+                </label>
+              </div>
+
+              <p class="message" id="form-message" hidden></p>
+              <button class="button" id="submit-button" type="submit">Post event</button>
+            </form>
+
+            <div id="remove-pane" hidden>
+              <p class="message" id="remove-message" hidden></p>
+              <div class="admin-list" id="remove-list"></div>
+            </div>
+
+            <div id="venues-pane" hidden>
+              <button type="button" class="button" id="find-all-locations">Find all missing locations</button>
+              <p class="message" id="venue-admin-message" hidden></p>
+              <div class="admin-list" id="venue-admin-list"></div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-<style>
-.vwrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:20px;max-width:1400px;margin:0 auto}
-.vmap{height:min(72vh,680px);min-height:380px;border:3px solid var(--card);border-radius:4px;background:#ece7da;z-index:0}
-.vmap .leaflet-tile-pane{filter:grayscale(1) sepia(.18) brightness(1.04)}
-.vlist{display:grid;gap:10px;align-content:start;max-height:min(72vh,680px);overflow-y:auto;padding:2px 4px 2px 2px}
-.vitem{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #000;border-radius:6px;padding:12px 14px;cursor:pointer}
-.vitem:hover{background:#fffdf6}
-.vitem[aria-current=true]{border-color:var(--card);box-shadow:inset 5px 0 0 var(--card)}
-.vitem b{display:block;font-size:17px;line-height:1.2}
-.vitem small{display:block;color:#555;font-size:13px;margin-top:2px}
-.vitem .cnt{display:block;color:var(--card);font-weight:700;font-size:13px;margin-top:4px}
-.pin{background:none;border:0}
-.leaflet-container{font:14px/1.4 Roboto,system-ui,sans-serif}
-.leaflet-popup-content-wrapper{border-radius:6px}
-.pop b{display:block;font-size:16px}
-.pop small{display:block;color:#555}
-.pop ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
-.pop a{color:var(--card);font-weight:700;text-decoration:none}
-.pop a:hover{text-decoration:underline}
-@media(max-width:800px){.vwrap{grid-template-columns:1fr}.vmap{height:55vh;min-height:300px}.vlist{max-height:none;overflow:visible}}
-</style>
-  <section class="panel" id="p-venues" role="tabpanel" aria-labelledby="t-venues" hidden>
-    <form class="search" role="search"><input id="vq" type="search" placeholder="Search" aria-label="Search venues"></form>
-    <div class="vwrap">
-      <div class="vmap" id="vmap" role="region" aria-label="Map of venues"></div>
-      <div class="vlist" id="vlist"></div>
-    </div>
-  </section>
-</div>
-
-<style>
-.fade{position:fixed;left:0;right:0;bottom:0;height:90px;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.55));display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;pointer-events:none;transition:opacity .25s;z-index:5}
-.fade.off{opacity:0}
-.fade button{pointer-events:auto;background:none;border:0;padding:8px;cursor:pointer;display:grid;place-items:center}
-.fade svg{width:26px;height:16px}
-</style>
-<div class="fade off" id="fade">
-  <button id="down" aria-label="Scroll down"><svg viewBox="0 0 26 16"><path d="M0 0h26L13 16z" fill="#fff"/></svg></button>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>
-{
-  const SUPABASE_URL = 'https://cgjcalgzlhxmjcuwlbrd.supabase.co';  
-  const SUPABASE_KEY = 'sb_publishable_HK3EcoZoLEBMuddmndKtcQ_GssBtneB';
-  
-  // The shared login everyone on the team uses. Only the password is typed on the site.
-  const EDITOR_EMAIL = 'editor@thescene.cc';
-
-  const SAMPLE = [
-    {id: 1, city: 'seattle', title: 'The Rowboat', lineup: 'Flubber, Uncanny Alley, Stereo Plague, Kim Frasier, Lawn Darts', event_date: '2026-12-04', doors: '6:00 PM', show_time: '6:30 PM', venue: null, venue_note: 'DM for address', price: '$5', ages: '', tags: 'punk, house show', poster_url: '', ticket_url: '', details: ''},
-    {id: 2, city: 'seattle', title: 'Blood Orchid — Cold Day in Hell Tour', lineup: 'Blood Orchid, The Phantom Eyes', event_date: '2026-12-05', doors: '', show_time: '', venue_id: 1, venue: {name: 'Church Cantina', address: '', city: 'Tacoma'}, venue_note: '', price: '', ages: '', tags: 'tour', poster_url: '', ticket_url: '', details: ''},
-    {id: 3, city: 'seattle', title: '3rd on Pike', lineup: 'Built to Break, Focal Point, Liaison', event_date: '2026-12-04', doors: '7:00 PM', show_time: '8:00 PM', venue: null, venue_note: 'Lucky Liquor presents', price: '$15', ages: 'All ages', tags: 'hardcore', poster_url: '', ticket_url: '', details: ''},
-    {id: 4, city: 'seattle', title: 'Cybercrime', lineup: 'Cybercrime', event_date: '2026-12-04', doors: '7:00 PM', show_time: '8:00 PM', venue_id: 2, venue: {name: 'Lucky Dime', address: '1810 Hewitt Ave', city: 'Everett'}, venue_note: '', price: '$15', ages: 'All ages', tags: '', poster_url: '', ticket_url: '', details: ''}
-  ];
-
-  // Shown only when the database isn't connected. Pin positions are approximate.
-  const SAMPLE_VENUES = [
-    {id: 1, name: 'Church Cantina', address: '', city: 'Tacoma', lat: 47.2529, lng: -122.4443, website: ''},
-    {id: 2, name: 'Lucky Dime', address: '1810 Hewitt Ave', city: 'Everett', lat: 47.9790, lng: -122.2050, website: ''}
-  ];
-
-  const $ = s => document.querySelector(s);
-  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const safeUrl = u => (u = String(u || '').trim()) && (/^https?:\/\//i.test(u) || /^[\w][\w./-]*$/.test(u)) ? u : '';
-  const split = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
-  const day = d => { const [y, m, dd] = String(d).split('-').map(Number); return new Date(y, m - 1, dd); };
-  const fmtShort = d => day(d).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'});
-  const fmtLong = d => day(d).toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'});
-  const venueName = e => e.venue ? e.venue.name + (e.venue.city && e.venue.city.toLowerCase() !== 'seattle' ? ', ' + e.venue.city : '') : (e.venue_note || 'Venue TBA');
-  const poster = e => { const u = safeUrl(e.poster_url); return u ? `<img class="poster" src="${esc(u)}" alt="Flyer for ${esc(e.title || e.lineup)}" loading="lazy">` : '<div class="poster" aria-hidden="true"></div>'; };
-
-  let events = [];
-  let venues = [];
-  const db = SUPABASE_URL && SUPABASE_KEY && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-
-  const loadEvents = async () => {
-    if (!db) return SAMPLE;
-    try {
-      const {data, error} = await db.from('events')
-        .select('*, venue:venues(name, address, city, website)')
-        .eq('city', 'seattle')
-        .order('event_date', {ascending: true});
-      if (error) throw error;
-      console.log('Loaded ' + data.length + ' events from Supabase');
-      return data;
-    } catch (err) {
-      console.warn('Could not load events from Supabase, showing sample data instead: ' + (err && (err.message || err.details || err.hint) || String(err)));
-      return SAMPLE;
-    }
-  };
-
-  // ---- Tag filter ----
-  const picked = new Set();
-  const tagsOf = e => split(e.tags).map(t => t.toLowerCase());
-  const allTags = () => {
-    const counts = new Map();
-    for (const e of events) for (const t of new Set(tagsOf(e))) counts.set(t, (counts.get(t) || 0) + 1);
-    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  };
-  const renderFilter = () => {
-    const tags = allTags();
-    for (const t of [...picked]) if (!tags.some(([x]) => x === t)) picked.delete(t);
-    $('#chips').innerHTML = tags.length
-      ? tags.map(([t, n]) => `<button type="button" class="chip" data-tag="${esc(t)}" aria-pressed="${picked.has(t)}">${esc(t)}<small>${n}</small></button>`).join('')
-      : '<span style="color:#555;font-size:14px">No tags yet. Add some when you post an event.</span>';
-    $('#fnote').textContent = picked.size ? 'Showing events with any selected tag' : '';
-    $('#fcount').textContent = picked.size ? '(' + picked.size + ')' : '';
-    $('#fbtn').dataset.on = picked.size > 0;
-    $('#active-tags').innerHTML = [...picked].map(t => `<button type="button" data-tag="${esc(t)}" aria-label="Remove ${esc(t)} filter">${esc(t)} ✕</button>`).join('');
-  };
-  const togglePanel = open => {
-    $('#fpanel').hidden = !open;
-    $('#fbtn').setAttribute('aria-expanded', open);
-    if (open) renderFilter();
-  };
-  const toggleTag = t => { picked.has(t) ? picked.delete(t) : picked.add(t); renderFilter(); renderGrid(); };
-
-  $('#fbtn').addEventListener('click', e => { e.stopPropagation(); togglePanel($('#fpanel').hidden); });
-  $('#fpanel').addEventListener('click', e => e.stopPropagation());
-  $('#chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) toggleTag(c.dataset.tag); });
-  $('#fclear').addEventListener('click', () => { picked.clear(); renderFilter(); renderGrid(); });
-  $('#active-tags').addEventListener('click', e => { const b = e.target.closest('button'); if (b) toggleTag(b.dataset.tag); });
-  document.addEventListener('click', e => { if (!$('#fpanel').hidden && !e.target.closest('.filterwrap')) togglePanel(false); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#fpanel').hidden) { togglePanel(false); $('#fbtn').focus(); } });
-  $('#detail').addEventListener('click', e => {
-    const b = e.target.closest('.dtags button');
-    if (!b) return;
-    picked.clear(); picked.add(b.dataset.tag); $('#q').value = '';
-    renderFilter(); renderGrid();
-    location.hash = 'seattle-events';
-  });
-
-  const renderGrid = () => {
-    const q = $('#q').value.trim().toLowerCase();
-    const list = events.filter(e => (!q || [e.title, e.lineup, e.tags, venueName(e), e.venue_note].join(' ').toLowerCase().includes(q))
-      && (!picked.size || tagsOf(e).some(t => picked.has(t))));
-    $('#egrid').innerHTML = list.length ? list.map(e => {
-      const bands = split(e.lineup);
-      const head = e.title || bands[0] || '';
-      const sup = e.title ? bands.join(' · ') : bands.slice(1).join(' · ');
-      const meta = [e.price, e.ages].filter(Boolean).join(' · ');
-      return `<a class="card" href="#seattle-event-${Number(e.id)}">
-        ${poster(e)}
-        <div class="ctext">
-          <div class="cdate">${esc(fmtShort(e.event_date))}</div>
-          <div class="chead">${esc(head)}</div>
-          ${sup ? `<div class="csup">${esc(sup)}</div>` : ''}
-          <div class="cmeta">${esc(venueName(e))}${meta ? '<br>' + esc(meta) : ''}</div>
-        </div>
-      </a>`;
-    }).join('') : `<p class="empty">${q || picked.size ? 'No events match that search.' : 'No events yet.'}</p>`;
-    requestAnimationFrame(updateFade);
-  };
-
-  const renderDetail = id => {
-    const e = events.find(x => Number(x.id) === id);
-    if (!e) { $('#detail').innerHTML = '<p class="empty">This event couldn’t be found.</p>'; return; }
-    const v = e.venue;
-    const facts = [
-      ['Venue', v ? v.name : (e.venue_note || 'TBA')],
-      ['Address', v ? [v.address, v.city].filter(Boolean).join(', ') : ''],
-      ['Doors', e.doors], ['Show', e.show_time], ['Price', e.price], ['Ages', e.ages]
-    ].filter(f => f[1]);
-    const tix = safeUrl(e.ticket_url);
-    $('#detail').innerHTML = `<article class="detail">
-      ${poster(e)}
-      <div class="dinfo">
-        <div class="ddate">${esc(fmtLong(e.event_date))}</div>
-        <h2>${esc(e.title || split(e.lineup)[0] || '')}</h2>
-        <p class="dsup">${esc(split(e.lineup).join(' · '))}</p>
-        <dl class="facts">${facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl>
-        ${split(e.tags).length ? `<div class="dtags">${split(e.tags).map(t => `<button type="button" data-tag="${esc(t.toLowerCase())}" title="See all ${esc(t)} events">${esc(t)}</button>`).join('')}</div>` : ''}
-        ${tix ? `<a class="tix" href="${esc(tix)}" target="_blank" rel="noopener">Tickets</a>` : ''}
-        ${e.details ? `<p class="dnotes">${esc(e.details)}</p>` : ''}
+    <!-- Venues tab -->
+    <section class="panel" id="panel-venues" role="tabpanel" aria-labelledby="tab-venues" hidden>
+      <form class="search" role="search">
+        <input id="venue-search" type="search" placeholder="Search" aria-label="Search venues">
+      </form>
+      <div class="venues-layout">
+        <div class="venue-map" id="venue-map" role="region" aria-label="Map of venues"></div>
+        <div class="venue-list" id="venue-list"></div>
       </div>
-    </article>`;
-  };
+    </section>
+  </div>
 
-  const tabs = {events: [$('#t-events'), $('#p-events')], venues: [$('#t-venues'), $('#p-venues')]};
-  const setTab = name => {
-    for (const [k, [t, p]] of Object.entries(tabs)) {
-      const on = k === name;
-      t.setAttribute('aria-selected', on);
-      p.hidden = !on;
-    }
-  };
+  <div class="scroll-hint hidden" id="scroll-hint">
+    <button id="scroll-down" aria-label="Scroll down">
+      <svg viewBox="0 0 26 16"><path d="M0 0h26L13 16z" fill="#fff"/></svg>
+    </button>
+  </div>
 
-  const fade = $('#fade');
-  const updateFade = () => {
-    const onCity = !$('#city-page').hidden;
-    const more = document.documentElement.scrollHeight - (window.scrollY + innerHeight) > 24;
-    fade.classList.toggle('off', !(onCity && more));
-  };
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 
-  const show = (el, text) => { el.textContent = text; el.hidden = !text; };
-
-  const loadVenues = async () => {
-    if (!db) return;
-    const {data, error} = await db.from('venues').select('id, name, city').order('name');
-    if (!error) venues = data;
-    $('#e-venue').innerHTML = '<option value="">Choose a venue…</option>'
-      + venues.map(v => `<option value="${Number(v.id)}">${esc(v.name)}${v.city ? ' (' + esc(v.city) + ')' : ''}</option>`).join('')
-      + '<option value="new">+ New venue</option><option value="none">No venue / secret location</option>';
-  };
-
-  const renderSubmit = async () => {
-    $('#sub-off').hidden = !!db;
-    if (!db) { $('#login').hidden = true; $('#editor').hidden = true; return; }
-    const {data: {session}} = await db.auth.getSession();
-    $('#login').hidden = !!session;
-    $('#editor').hidden = !session;
-    if (session) {
-      if (!venues.length) await loadVenues();
-    }
-  };
-
-  $('#login').addEventListener('submit', async e => {
-    e.preventDefault();
-    show($('#l-msg'), '');
-    const {error} = await db.auth.signInWithPassword({email: EDITOR_EMAIL, password: $('#l-pass').value});
-    if (error) { console.error('Login error:', error); return show($('#l-msg'), /invalid login credentials/i.test(error.message) ? 'Wrong password.' : 'Couldn’t log in: ' + error.message); }
-    $('#l-pass').value = '';
-    renderSubmit();
-  });
-  $('#logout').addEventListener('click', async () => { await db.auth.signOut(); renderSubmit(); });
-
-  $('#e-venue').addEventListener('change', e => {
-    $('#new-venue').hidden = e.target.value !== 'new';
-    $('#note-wrap').hidden = e.target.value !== 'none';
-  });
-
-  let posterFile = null;
-  const setFile = f => {
-    if (!f) return;
-    if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) return show($('#f-msg'), 'The poster has to be a JPG, PNG, WebP or GIF.');
-    if (f.size > 10 * 1024 * 1024) return show($('#f-msg'), 'That image is over 10 MB. Try a smaller version.');
-    show($('#f-msg'), '');
-    posterFile = f;
-    $('#file-name').textContent = f.name;
-    const r = new FileReader();
-    r.onload = () => { $('#prev').style.backgroundImage = `url("${r.result}")`; };
-    r.readAsDataURL(f);
-  };
-  $('#e-poster').addEventListener('change', e => setFile(e.target.files[0]));
-  const drop = $('#drop');
-  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
-  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); setFile(e.dataTransfer.files[0]); });
-
-  $('#ev-form').addEventListener('submit', async e => {
-    e.preventDefault();
-    const val = id => $(id).value.trim();
-    const venueChoice = $('#e-venue').value;
-    if (!val('#e-lineup') || !val('#e-date')) return show($('#f-msg'), 'Lineup and date are required.');
-    if (venueChoice === 'new' && !val('#v-name')) return show($('#f-msg'), 'Give the new venue a name.');
-    if (val('#e-tix') && !/^https?:\/\//i.test(val('#e-tix'))) return show($('#f-msg'), 'The ticket link should start with https://');
-
-    const btn = $('#f-btn');
-    btn.disabled = true;
-    try {
-      let poster_url = null;
-      if (posterFile) {
-        btn.textContent = 'Uploading poster…';
-        const ext = (posterFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-        const path = `${val('#e-date')}-${Date.now()}.${ext}`;
-        const up = await db.storage.from('posters').upload(path, posterFile, {contentType: posterFile.type});
-        if (up.error) throw up.error;
-        poster_url = db.storage.from('posters').getPublicUrl(path).data.publicUrl;
-      }
-
-      btn.textContent = 'Saving…';
-      let venue_id = /^\d+$/.test(venueChoice) ? Number(venueChoice) : null;
-      if (venueChoice === 'new') {
-        const loc = await geocode(val('#v-name'), val('#v-addr'), val('#v-city'));
-        const nv = await db.from('venues').insert({name: val('#v-name'), address: val('#v-addr') || null, city: val('#v-city') || null, lat: loc ? loc.lat : null, lng: loc ? loc.lng : null}).select('id').single();
-        if (nv.error) throw nv.error;
-        venue_id = nv.data.id;
-      }
-
-      const row = {
-        city: 'seattle', title: val('#e-title') || null, lineup: val('#e-lineup'), event_date: val('#e-date'),
-        doors: val('#e-doors') || null, show_time: val('#e-show') || null, venue_id,
-        venue_note: venueChoice === 'none' ? (val('#e-note') || null) : null,
-        price: val('#e-price') || null, ages: val('#e-ages') || null, tags: val('#e-tags') || null,
-        ticket_url: val('#e-tix') || null, details: val('#e-details') || null, poster_url
-      };
-      const ins = await db.from('events').insert(row).select('id').single();
-      if (ins.error) throw ins.error;
-
-      $('#ev-form').reset();
-      $('#prev').style.backgroundImage = '';
-      $('#file-name').textContent = 'JPG, PNG, WebP or GIF, up to 10 MB. You can also drag it here.';
-      $('#new-venue').hidden = true; $('#note-wrap').hidden = true;
-      posterFile = null;
-      venues = [];
-      show($('#f-msg'), '');
-      events = await loadEvents();
-      allVenues = await loadAllVenues();
-      renderGrid();
-      renderVenues(true);
-      location.hash = 'seattle-event-' + Number(ins.data.id);
-    } catch (err) {
-      console.error(err);
-      const perm = /row-level security|permission|unauthorized|403/i.test(err.message || '');
-      show($('#f-msg'), perm ? 'The editor login isn’t on the editors list yet. Add editor@thescene.cc to the editors table in Supabase.' : 'Something went wrong: ' + (err.message || err));
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Post event';
-    }
-  });
-
-  // ---- Remove events ----
-  const renderRemove = () => {
-    const list = [...events].sort((a, b) => String(b.event_date).localeCompare(String(a.event_date)));
-    $('#rm-list').innerHTML = list.length ? list.map(e => `<div class="rm" data-id="${Number(e.id)}">
-        ${poster(e)}
-        <div><b>${esc(e.title || split(e.lineup)[0] || '')}</b><small>${esc(fmtShort(e.event_date))} · ${esc(venueName(e))}</small></div>
-        <div class="rm-acts"><button type="button" class="ask">Remove</button></div>
-      </div>`).join('') : '<p class="empty">No events to remove.</p>';
-  };
-
-  const posterPath = url => { const m = String(url || '').match(/\/object\/public\/posters\/(.+)$/); return m ? decodeURIComponent(m[1]) : null; };
-
-  $('#rm-list').addEventListener('click', async e => {
-    const row = e.target.closest('.rm');
-    if (!row) return;
-    const acts = row.querySelector('.rm-acts');
-    const id = Number(row.dataset.id);
-    if (e.target.classList.contains('ask')) {
-      acts.innerHTML = '<button type="button" class="yes">Yes, remove</button><button type="button" class="no">Cancel</button>';
-    } else if (e.target.classList.contains('no')) {
-      acts.innerHTML = '<button type="button" class="ask">Remove</button>';
-    } else if (e.target.classList.contains('yes')) {
-      e.target.disabled = true;
-      e.target.textContent = 'Removing…';
-      show($('#rm-msg'), '');
-      const ev = events.find(x => Number(x.id) === id);
-      const {error} = await db.from('events').delete().eq('id', id);
-      if (error) {
-        console.error(error);
-        acts.innerHTML = '<button type="button" class="ask">Remove</button>';
-        return show($('#rm-msg'), 'Couldn’t remove it: ' + error.message);
-      }
-      const path = ev && posterPath(ev.poster_url);
-      if (path) await db.storage.from('posters').remove([path]);
-      events = await loadEvents();
-      renderGrid();
-      renderRemove();
-      if (!events.some(x => Number(x.id) === id)) show($('#rm-msg'), 'Event removed.');
-      else show($('#rm-msg'), 'It didn’t go through. Make sure editor@thescene.cc is on the editors list.');
-    }
-  });
-
-  // ---- Venues: map + list ----
-  let allVenues = [];
-  let map = null, pinLayer = null, activeVenue = null, fitted = false;
-  const markers = new Map();
-  const hasLoc = v => Number.isFinite(Number(v.lat)) && Number.isFinite(Number(v.lng)) && v.lat !== null && v.lng !== null;
-  const todayStr = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
-  const upcomingAt = v => events.filter(e => Number(e.venue_id) === Number(v.id) && String(e.event_date) >= todayStr)
-    .sort((a, b) => String(a.event_date).localeCompare(String(b.event_date)));
-
-  const loadAllVenues = async () => {
-    if (!db) return SAMPLE_VENUES;
-    try {
-      const {data, error} = await db.from('venues').select('id, name, address, city, lat, lng, website').order('name');
-      if (error) throw error;
-      return data;
-    } catch (err) {
-      console.warn('Could not load venues from Supabase, showing sample data instead: ' + (err && (err.message || err.details || err.hint) || String(err)));
-      return SAMPLE_VENUES;
-    }
-  };
-
-  // Looks up an address with OpenStreetMap's free geocoder (Nominatim). Returns {lat, lng} or null.
-  const geocode = async (name, address, city) => {
-    const q = [address || name, city || 'Seattle', 'WA'].filter(Boolean).join(', ');
-    try {
-      const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q=' + encodeURIComponent(q));
-      const d = await r.json();
-      return d && d[0] ? {lat: Number(Number(d[0].lat).toFixed(6)), lng: Number(Number(d[0].lon).toFixed(6))} : null;
-    } catch (err) {
-      console.error('Geocoding failed:', err);
-      return null;
-    }
-  };
-
-  const pinIcon = () => L.divIcon({
-    className: 'pin',
-    html: '<svg viewBox="0 0 28 40" width="28" height="40"><path d="M14 1C7 1 1.5 6.6 1.5 13.6 1.5 23.3 14 39 14 39s12.5-15.7 12.5-25.4C26.5 6.6 21 1 14 1z" fill="#800020" stroke="#000" stroke-width="1.5"/><circle cx="14" cy="14" r="5" fill="#FFF5DA"/></svg>',
-    iconSize: [28, 40], iconAnchor: [14, 40], popupAnchor: [0, -36]
-  });
-
-  const popupHtml = v => {
-    const up = upcomingAt(v);
-    const site = safeUrl(v.website);
-    return `<div class="pop"><b>${esc(v.name)}</b><small>${esc([v.address, v.city].filter(Boolean).join(', '))}</small>
-      ${up.length ? `<ul>${up.slice(0, 4).map(e => `<li><a href="#seattle-event-${Number(e.id)}">${esc(fmtShort(e.event_date))} · ${esc(e.title || split(e.lineup)[0] || '')}</a></li>`).join('')}</ul>` : '<small style="margin-top:6px">No upcoming shows listed.</small>'}
-      ${site && /^https?:/i.test(site) ? `<div style="margin-top:8px"><a href="${esc(site)}" target="_blank" rel="noopener">Website</a></div>` : ''}</div>`;
-  };
-
-  const setActive = id => {
-    activeVenue = id;
-    for (const el of document.querySelectorAll('.vitem')) el.setAttribute('aria-current', Number(el.dataset.id) === id);
-    const el = document.querySelector(`.vitem[data-id="${id}"]`);
-    if (el && innerWidth > 800) el.scrollIntoView({block: 'nearest', behavior: 'smooth'});
-  };
-
-  const renderVenues = fit => {
-    const q = $('#vq').value.trim().toLowerCase();
-    const list = allVenues
-      .filter(v => !q || [v.name, v.address, v.city].join(' ').toLowerCase().includes(q))
-      .sort((a, b) => upcomingAt(b).length - upcomingAt(a).length || String(a.name).localeCompare(String(b.name)));
-    $('#vlist').innerHTML = list.length ? list.map(v => {
-      const n = upcomingAt(v).length;
-      return `<button type="button" class="vitem" data-id="${Number(v.id)}" aria-current="${Number(v.id) === activeVenue}">
-        <b>${esc(v.name)}</b>
-        <small>${esc([v.address, v.city].filter(Boolean).join(', ') || 'Address not listed')}${hasLoc(v) ? '' : ' · not on the map yet'}</small>
-        ${n ? `<span class="cnt">${n} upcoming show${n === 1 ? '' : 's'}</span>` : ''}
-      </button>`;
-    }).join('') : `<p class="empty">${q ? 'No venues match that search.' : 'No venues yet.'}</p>`;
-
-    if (!map) return;
-    pinLayer.clearLayers();
-    markers.clear();
-    for (const v of list.filter(hasLoc)) {
-      const mk = L.marker([Number(v.lat), Number(v.lng)], {icon: pinIcon(), title: v.name, alt: v.name}).bindPopup(popupHtml(v));
-      mk.on('click', () => setActive(Number(v.id)));
-      mk.addTo(pinLayer);
-      markers.set(Number(v.id), mk);
-    }
-    if ((fit || !fitted) && markers.size) {
-      const b = L.latLngBounds([...markers.values()].map(m => m.getLatLng()));
-      map.fitBounds(b, {paddingTopLeft: [40, 60], paddingBottomRight: [40, 20], maxZoom: 14});
-      fitted = true;
-    }
-  };
-
-  const showVenues = () => {
-    if (!window.L) { renderVenues(); return; }
-    const first = !map;
-    if (first) {
-      map = L.map('vmap', {zoomControl: true}).setView([47.6062, -122.3321], 11);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-      }).addTo(map);
-      pinLayer = L.layerGroup().addTo(map);
-    }
-    requestAnimationFrame(() => { map.invalidateSize(); renderVenues(first); });
-  };
-
-  $('#vq').addEventListener('input', () => renderVenues(true));
-  $('#vlist').addEventListener('click', e => {
-    const btn = e.target.closest('.vitem');
-    if (!btn) return;
-    const id = Number(btn.dataset.id);
-    setActive(id);
-    const mk = markers.get(id);
-    if (!mk) {
-      const sm = btn.querySelector('small');
-      if (!btn.querySelector('.noloc')) sm.insertAdjacentHTML('afterend', '<small class="noloc" style="color:var(--card)">This venue doesn’t have a map location yet. Add one under Admin → Venues.</small>');
-      return;
-    }
-    if (mk && map) {
-      if (innerWidth <= 800) $('#vmap').scrollIntoView({behavior: 'smooth', block: 'start'});
-      map.flyTo(mk.getLatLng(), Math.max(map.getZoom(), 15), {duration: .6});
-      mk.openPopup();
-    }
-  });
-
-  // ---- Manage: venue locations ----
-  const renderVenueAdmin = () => {
-    $('#va-list').innerHTML = allVenues.length ? allVenues.map(v => `<div class="va" data-id="${Number(v.id)}">
-        <div><b>${esc(v.name)}</b><small>${esc([v.address, v.city].filter(Boolean).join(', ') || 'No address')} · ${hasLoc(v) ? 'on the map' : 'not on the map'}</small></div>
-        <div class="va-acts">
-          <input aria-label="Latitude, longitude for ${esc(v.name)}" placeholder="47.6145, -122.3195" value="${hasLoc(v) ? esc(v.lat + ', ' + v.lng) : ''}">
-          <button type="button" class="find">Find</button>
-          <button type="button" class="save">Save</button>
-          <button type="button" class="del">Remove</button>
-        </div>
-      </div>`).join('') : '<p class="empty">No venues yet. They’re added from the Add event form.</p>';
-  };
-
-  $('#va-list').addEventListener('click', async e => {
-    const row = e.target.closest('.va');
-    if (!row || e.target.tagName !== 'BUTTON') return;
-    const id = Number(row.dataset.id);
-    const v = allVenues.find(x => Number(x.id) === id);
-    const input = row.querySelector('input');
-    const btn = e.target;
-    if (btn.classList.contains('del')) {
-      if (row.querySelector('.va-confirm')) return;
-      const n = events.filter(x => Number(x.venue_id) === id).length;
-      row.insertAdjacentHTML('beforeend', `<div class="va-confirm"><span>Remove ${esc(v.name)}?${n ? ` ${n} event${n === 1 ? '' : 's'} at this venue will stay up but show “Venue TBA”.` : ''}</span><div><button type="button" class="yes">Yes, remove</button><button type="button" class="no">Cancel</button></div></div>`);
-      return;
-    }
-    if (btn.classList.contains('no')) { row.querySelector('.va-confirm').remove(); return; }
-    btn.disabled = true;
-    show($('#va-msg'), '');
-    if (btn.classList.contains('yes')) {
-      btn.textContent = 'Removing…';
-      const {error} = await db.from('venues').delete().eq('id', id);
-      allVenues = await loadAllVenues();
-      if (!error && !allVenues.some(x => Number(x.id) === id)) {
-        events = await loadEvents();
-        venues = [];
-        renderGrid();
-        renderVenueAdmin();
-        renderVenues(true);
-        show($('#va-msg'), `${v.name} was removed.`);
-      } else {
-        if (error) console.error(error);
-        btn.disabled = false;
-        btn.textContent = 'Yes, remove';
-        show($('#va-msg'), error ? 'Couldn’t remove it: ' + error.message : 'It didn’t go through. Run add-venue-delete.sql in Supabase to allow removing venues.');
-      }
-      return;
-    }
-    if (btn.classList.contains('find')) {
-      btn.textContent = 'Finding…';
-      const loc = await geocode(v.name, v.address, v.city);
-      if (loc) { input.value = loc.lat + ', ' + loc.lng; show($('#va-msg'), `Found a spot for ${v.name}. Check it, then press Save.`); }
-      else show($('#va-msg'), `Couldn’t find ${v.name}. In Google Maps, right-click the venue, copy the numbers at the top, and paste them in.`);
-      btn.textContent = 'Find';
-    } else {
-      const m = input.value.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
-      if (!m || Math.abs(m[1]) > 90 || Math.abs(m[2]) > 180) { btn.disabled = false; return show($('#va-msg'), 'Enter the location as two numbers, like 47.6145, -122.3195'); }
-      btn.textContent = 'Saving…';
-      const {error} = await db.from('venues').update({lat: Number(m[1]), lng: Number(m[2])}).eq('id', id);
-      if (error) show($('#va-msg'), 'Couldn’t save: ' + error.message);
-      else {
-        allVenues = await loadAllVenues();
-        renderVenueAdmin();
-        renderVenues(true);
-        show($('#va-msg'), `${v.name} is on the map.`);
-      }
-    }
-    btn.disabled = false;
-    if (btn.isConnected && btn.classList.contains('save')) btn.textContent = 'Save';
-  });
-
-  $('#va-all').addEventListener('click', async () => {
-    const btn = $('#va-all');
-    const missing = allVenues.filter(v => !hasLoc(v));
-    if (!missing.length) return show($('#va-msg'), 'Every venue already has a location.');
-    btn.disabled = true;
-    const found = [], notFound = [];
-    for (const [i, v] of missing.entries()) {
-      btn.textContent = `Finding ${i + 1} of ${missing.length}…`;
-      const loc = await geocode(v.name, v.address, v.city);
-      if (loc) {
-        const {error} = await db.from('venues').update({lat: loc.lat, lng: loc.lng}).eq('id', v.id);
-        (error ? notFound : found).push(v.name);
-        if (error) console.error(error);
-      } else notFound.push(v.name);
-      await new Promise(r => setTimeout(r, 1100)); // the free address search allows about 1 lookup per second
-    }
-    allVenues = await loadAllVenues();
-    renderVenueAdmin();
-    renderVenues(true);
-    btn.disabled = false;
-    btn.textContent = 'Find all missing locations';
-    show($('#va-msg'), (found.length ? `Added ${found.length} to the map: ${found.join(', ')}. Check the pins look right. ` : '')
-      + (notFound.length ? `Couldn’t find: ${notFound.join(', ')}. Add an address for those, or paste coordinates from Google Maps.` : ''));
-  });
-
-  const setManageTab = name => {
-    $('#m-add').setAttribute('aria-selected', name === 'add');
-    $('#m-remove').setAttribute('aria-selected', name === 'remove');
-    $('#m-venues').setAttribute('aria-selected', name === 'venues');
-    $('#ev-form').hidden = name !== 'add';
-    $('#remove-pane').hidden = name !== 'remove';
-    $('#venues-pane').hidden = name !== 'venues';
-    if (name === 'remove') { show($('#rm-msg'), ''); renderRemove(); }
-    if (name === 'venues') { show($('#va-msg'), ''); renderVenueAdmin(); }
-  };
-  $('#m-add').addEventListener('click', () => { location.hash = 'seattle-manage'; });
-  $('#m-remove').addEventListener('click', () => { location.hash = 'seattle-manage-remove'; });
-  $('#m-venues').addEventListener('click', () => { location.hash = 'seattle-manage-venues'; });
-
-  const route = () => {
-    const m = location.hash.slice(1).match(/^(seattle)(?:-(events|venues|manage(?:-(remove|venues))?|event-(\d+)))?$/);
-    if (m) {
-      $('#home').hidden = true;
-      $('#city-page').hidden = false;
-      $('#city-top').value = m[1];
-      const eventId = m[4] ? Number(m[4]) : null;
-      const submit = /^manage/.test(m[2] || '');
-      setTab(m[2] === 'venues' ? 'venues' : 'events');
-      $('#list-view').hidden = !!eventId || submit;
-      $('#detail-view').hidden = !eventId;
-      $('#submit-view').hidden = !submit;
-      if (eventId) renderDetail(eventId);
-      if (submit) { setManageTab(m[3] || 'add'); renderSubmit(); }
-      if (m[2] === 'venues') showVenues();
-    } else {
-      $('#home').hidden = false;
-      $('#city-page').hidden = true;
-      $('#city-home').value = '';
-    }
-    window.scrollTo(0, 0);
-    requestAnimationFrame(updateFade);
-  };
-
-  const go = e => { location.hash = e.target.value || ''; if (!e.target.value) route(); };
-  $('#city-home').addEventListener('change', go);
-  $('#city-top').addEventListener('change', go);
-  $('#t-events').addEventListener('click', () => { location.hash = 'seattle-events'; });
-  $('#t-venues').addEventListener('click', () => { location.hash = 'seattle-venues'; });
-  $('#back').addEventListener('click', () => { location.hash = 'seattle-events'; });
-  $('#back2').addEventListener('click', () => { location.hash = 'seattle-events'; });
-  document.querySelector('.tabs').addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      const next = $('#t-events').getAttribute('aria-selected') === 'true' ? 'venues' : 'events';
-      location.hash = 'seattle-' + next; tabs[next][0].focus();
-    }
-  });
-  for (const f of document.querySelectorAll('.search')) f.addEventListener('submit', e => e.preventDefault());
-  $('#q').addEventListener('input', renderGrid);
-  $('#down').addEventListener('click', () => window.scrollBy({top: innerHeight * 0.8, behavior: 'smooth'}));
-  addEventListener('scroll', updateFade, {passive: true});
-  const ro = new ResizeObserver(updateFade);
-  ro.observe(document.body);
-  addEventListener('hashchange', route);
-
-  route();
-  Promise.all([loadEvents(), loadAllVenues()]).then(([ev, vs]) => { events = ev || []; allVenues = vs || []; renderGrid(); route(); });
-}
-</script>
+  <script src="js/config.js"></script>
+  <script src="js/sample-data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/venues.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
