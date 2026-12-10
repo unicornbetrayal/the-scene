@@ -73,7 +73,87 @@
           </div>
         </div>
 
-        <div class="active-tags" id="active-tags"></div>
+          <details class="newbie-guide">
+  <style>
+    .newbie-guide {
+      max-width: 700px;
+      margin: 0 auto 28px;
+      border: 2px solid var(--maroon);
+      border-radius: 12px;
+      background: #fff;
+    }
+    .newbie-guide summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 700;
+      color: var(--maroon);
+      list-style-position: inside;
+      user-select: none;
+    }
+    .newbie-guide summary:focus-visible {
+      outline: 2px solid var(--maroon);
+      outline-offset: -4px;
+      border-radius: 10px;
+    }
+    .newbie-guide[open] summary {
+      border-bottom: 1px solid color-mix(in srgb, var(--maroon) 20%, transparent);
+      margin-bottom: 16px;
+    }
+    .newbie-guide summary span {
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .newbie-body {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      padding: 0 18px 18px;
+    }
+    .newbie-body h3 {
+      margin: 0 0 4px;
+      font: 400 24px/1.1 var(--font-logo);
+      color: var(--maroon);
+    }
+    .newbie-body p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    @media (max-width: 600px) {
+      .newbie-body { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <summary>New to DIY shows? Start here <span>(1 min read)</span></summary>
+
+  <div class="newbie-body">
+    <div>
+      <h3>Doors vs. show</h3>
+      <p>"Doors" is when the room opens. "Show" is when the first band plays. The headliner (first name on the flyer) usually plays last.</p>
+    </div>
+    <div>
+      <h3>Paying</h3>
+      <p>Most shows are cash or Venmo at the door. "Sliding scale" or "NOTAFLOF" means pay what you can—no one is turned away for lack of funds.</p>
+    </div>
+    <div>
+      <h3>Ages</h3>
+      <p>"All ages" means anyone can come. 18+ and 21+ shows check ID at the door, so bring yours.</p>
+    </div>
+    <div>
+      <h3>House shows</h3>
+      <p>"DM for address" means it's at a private space. Message the organizer, and be respectful of the hosts and neighbors.</p>
+    </div>
+    <div>
+      <h3>In the room</h3>
+      <p>Bring earplugs—small rooms get loud. If you don't want to be in the pit, stand along the sides or back.</p>
+    </div>
+    <div>
+      <h3>Going alone?</h3>
+      <p>Lots of people do! Tell a friend where you're going, and say hi to the person next to you.</p>
+    </div>
+  </div>
+</details>
+       <div class="active-tags" id="active-tags"></div>
         <div class="event-grid" id="event-grid"></div>
       </div>
 
