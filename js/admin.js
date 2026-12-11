@@ -1,4 +1,4 @@
-// Admin page: log in, add events, remove events, manage venues.
+// Admin page: log in, add events, edit or remove events, manage venues.
 // What a logged-in editor is allowed to change is enforced by the database
 // rules in sql/add-submissions.sql, not by this file.
 
@@ -6,6 +6,7 @@ const POSTER_HINT = 'JPG, PNG, WebP or GIF, up to 10 MB. You can also drag it he
 const MAX_POSTER_SIZE = 10 * 1024 * 1024;
 
 let posterFile = null;
+let editingEvent = null; // the event being edited, or null when adding a new one
 
 // ---- Login ----
 
@@ -53,13 +54,21 @@ $('#logout-button').addEventListener('click', async () => {
 // ---- Admin tabs ----
 
 function setAdminTab(name) {
+  const editMatch = String(name).match(/^edit-(\d+)$/);
+
   $('#admin-tab-add').setAttribute('aria-selected', name === 'add');
-  $('#admin-tab-remove').setAttribute('aria-selected', name === 'remove');
+  $('#admin-tab-remove').setAttribute('aria-selected', name === 'remove' || Boolean(editMatch));
   $('#admin-tab-venues').setAttribute('aria-selected', name === 'venues');
 
-  $('#event-form').hidden = name !== 'add';
+  $('#event-form').hidden = name !== 'add' && !editMatch;
   $('#remove-pane').hidden = name !== 'remove';
   $('#venues-pane').hidden = name !== 'venues';
+
+  if (editMatch) {
+    startEditing(Number(editMatch[1]));
+  } else if (editingEvent) {
+    resetEventForm();
+  }
 
   if (name === 'remove') {
     showMessage($('#remove-message'), '');
@@ -142,8 +151,63 @@ function resetEventForm() {
   $('#new-venue-fields').hidden = true;
   $('#venue-note-field').hidden = true;
   posterFile = null;
+  editingEvent = null;
+  $('#edit-banner').hidden = true;
+  $('#submit-button').textContent = 'Post event';
   showMessage($('#form-message'), '');
 }
+
+// ---- Edit event ----
+
+function startEditing(id) {
+  if (editingEvent && Number(editingEvent.id) === id) return;
+
+  const event = events.find((e) => Number(e.id) === id);
+  if (!event) {
+    // Events may still be loading; showPage runs again once they arrive.
+    if (events.length > 0) location.hash = 'seattle-admin-remove';
+    return;
+  }
+
+  resetEventForm();
+  fillVenueDropdown();
+  editingEvent = event;
+
+  const set = (selector, value) => { $(selector).value = value == null ? '' : value; };
+  set('#event-title', event.title);
+  set('#event-lineup', event.lineup);
+  set('#event-date', event.event_date);
+  set('#event-doors', event.doors);
+  set('#event-show', event.show_time);
+  set('#event-price', event.price);
+  set('#event-ages', event.ages);
+  set('#event-tags', Array.isArray(event.tags) ? event.tags.join(', ') : event.tags);
+  set('#event-tickets', event.ticket_url);
+  set('#event-details', event.details);
+
+  if (event.venue_id) {
+    set('#event-venue', event.venue_id);
+  } else if (event.venue_note) {
+    set('#event-venue', 'none');
+    set('#venue-note', event.venue_note);
+    $('#venue-note-field').hidden = false;
+  }
+
+  const posterUrl = safeUrl(event.poster_url);
+  if (posterUrl) {
+    $('#poster-preview').style.backgroundImage = `url("${posterUrl}")`;
+    $('#poster-file-name').textContent = 'Current poster. Choose a new image to replace it.';
+  }
+
+  $('#edit-banner-title').textContent = eventTitle(event);
+  $('#edit-banner').hidden = false;
+  $('#submit-button').textContent = 'Save changes';
+}
+
+$('#edit-cancel').addEventListener('click', () => {
+  resetEventForm();
+  location.hash = 'seattle-admin-remove';
+});
 
 async function uploadPoster(file, date) {
   const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -228,12 +292,26 @@ $('#event-form').addEventListener('submit', async (e) => {
       poster_url: posterUrl
     };
 
-    const { data, error } = await db.from('events').insert(newEvent).select('id').single();
-    if (error) throw error;
+    let savedId;
+    if (editingEvent) {
+      const oldPosterPath = posterUrl ? posterPathFromUrl(editingEvent.poster_url) : null;
+      if (!posterUrl) delete newEvent.poster_url; // keep the current poster
+
+      const { data, error } = await db.from('events').update(newEvent).eq('id', editingEvent.id).select('id');
+      if (error) throw error;
+      if (!data || data.length === 0) throw new Error('row-level security: the change wasn’t saved');
+      savedId = data[0].id;
+
+      if (oldPosterPath) await db.storage.from('posters').remove([oldPosterPath]);
+    } else {
+      const { data, error } = await db.from('events').insert(newEvent).select('id').single();
+      if (error) throw error;
+      savedId = data.id;
+    }
 
     resetEventForm();
     await refreshData();
-    location.hash = 'seattle-event-' + Number(data.id);
+    location.hash = 'seattle-event-' + Number(savedId);
   } catch (error) {
     console.error(error);
     const notAllowed = /row-level security|permission|unauthorized|403/i.test(error.message || '');
@@ -242,17 +320,17 @@ $('#event-form').addEventListener('submit', async (e) => {
       : 'Something went wrong: ' + errorText(error));
   } finally {
     button.disabled = false;
-    button.textContent = 'Post event';
+    button.textContent = editingEvent ? 'Save changes' : 'Post event';
   }
 });
 
-// ---- Remove events ----
+// ---- Edit or remove events ----
 
 function renderRemoveList() {
   const newestFirst = [...events].sort((a, b) => String(b.event_date).localeCompare(String(a.event_date)));
 
   if (newestFirst.length === 0) {
-    $('#remove-list').innerHTML = '<p class="empty">No events to remove.</p>';
+    $('#remove-list').innerHTML = '<p class="empty">No events yet.</p>';
     return;
   }
 
@@ -263,10 +341,14 @@ function renderRemoveList() {
         <b>${escapeHtml(eventTitle(event))}</b>
         <small>${escapeHtml(formatShortDate(event.event_date))} · ${escapeHtml(venueLabel(event))}</small>
       </div>
-      <div class="row-actions">
-        <button type="button" class="danger" data-action="ask">Remove</button>
-      </div>
+      <div class="row-actions">${eventRowButtons()}</div>
     </div>`).join('');
+}
+
+function eventRowButtons() {
+  return `
+    <button type="button" data-action="edit">Edit</button>
+    <button type="button" class="danger" data-action="ask">Remove</button>`;
 }
 
 function posterPathFromUrl(url) {
@@ -307,12 +389,14 @@ $('#remove-list').addEventListener('click', (e) => {
   const actions = row.querySelector('.row-actions');
   const action = button.dataset.action;
 
-  if (action === 'ask') {
+  if (action === 'edit') {
+    location.hash = 'seattle-admin-edit-' + Number(row.dataset.id);
+  } else if (action === 'ask') {
     actions.innerHTML = `
       <button type="button" class="primary" data-action="confirm">Yes, remove</button>
       <button type="button" data-action="cancel">Cancel</button>`;
   } else if (action === 'cancel') {
-    actions.innerHTML = '<button type="button" class="danger" data-action="ask">Remove</button>';
+    actions.innerHTML = eventRowButtons();
   } else if (action === 'confirm') {
     button.disabled = true;
     button.textContent = 'Removing…';

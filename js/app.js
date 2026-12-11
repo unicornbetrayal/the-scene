@@ -6,7 +6,8 @@
 //   #seattle-event-12       one event
 //   #seattle-venues         venues map
 //   #seattle-admin          admin: add event
-//   #seattle-admin-remove   admin: remove events
+//   #seattle-admin-remove   admin: edit or remove events
+//   #seattle-admin-edit-12  admin: edit one event
 //   #seattle-admin-venues   admin: venues
 
 function setMainTab(name) {
@@ -24,7 +25,7 @@ function setMainTab(name) {
 
 function showPage() {
   const hash = location.hash.slice(1);
-  const match = hash.match(/^seattle(?:-(events|venues|admin(?:-(remove|venues))?|event-(\d+)))?$/);
+  const match = hash.match(/^seattle(?:-(events|venues|admin(?:-(remove|venues|edit-\d+))?|event-(\d+)))?$/);
 
   if (!match) {
     $('#home').hidden = false;

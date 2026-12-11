@@ -139,7 +139,7 @@ input {
    Top bar and tabs
    -------------------------------------------------------------------------- */
 
-#city-page {
+.page-main {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -800,6 +800,18 @@ input {
   gap: 10px;
   margin-bottom: 18px;
   font-size: 14px;
+}
+
+.edit-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--maroon);
+  border-radius: 6px;
+  background: #fff;
 }
 
 .admin-tabs {

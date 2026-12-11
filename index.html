@@ -29,6 +29,7 @@
 
   <!-- City page -->
   <div id="city-page" hidden>
+   <div class="page-main">
     <header class="top-bar">
       <h1 class="site-logo">
         <span>the</span>
@@ -73,86 +74,6 @@
           </div>
         </div>
 
-          <details class="newbie-guide">
-  <style>
-    .newbie-guide {
-      max-width: 700px;
-      margin: 0 auto 28px;
-      border: 2px solid var(--maroon);
-      border-radius: 12px;
-      background: #fff;
-    }
-    .newbie-guide summary {
-      cursor: pointer;
-      padding: 14px 18px;
-      font-weight: 700;
-      color: var(--maroon);
-      list-style-position: inside;
-      user-select: none;
-    }
-    .newbie-guide summary:focus-visible {
-      outline: 2px solid var(--maroon);
-      outline-offset: -4px;
-      border-radius: 10px;
-    }
-    .newbie-guide[open] summary {
-      border-bottom: 1px solid color-mix(in srgb, var(--maroon) 20%, transparent);
-      margin-bottom: 16px;
-    }
-    .newbie-guide summary span {
-      font-weight: 400;
-      color: var(--muted);
-    }
-    .newbie-body {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-      padding: 0 18px 18px;
-    }
-    .newbie-body h3 {
-      margin: 0 0 4px;
-      font: 400 24px/1.1 var(--font-logo);
-      color: var(--maroon);
-    }
-    .newbie-body p {
-      margin: 0;
-      font-size: 15px;
-      line-height: 1.45;
-    }
-    @media (max-width: 600px) {
-      .newbie-body { grid-template-columns: 1fr; }
-    }
-  </style>
-
-  <summary>New to DIY shows? Start here <span>(1 min read)</span></summary>
-
-  <div class="newbie-body">
-    <div>
-      <h3>Doors vs. show</h3>
-      <p>"Doors" is when the room opens. "Show" is when the first band plays. The headliner (first name on the flyer) usually plays last.</p>
-    </div>
-    <div>
-      <h3>Paying</h3>
-      <p>Most shows are cash or Venmo at the door. "Sliding scale" or "NOTAFLOF" means pay what you can—no one is turned away for lack of funds.</p>
-    </div>
-    <div>
-      <h3>Ages</h3>
-      <p>"All ages" means anyone can come. 18+ and 21+ shows check ID at the door, so bring yours.</p>
-    </div>
-    <div>
-      <h3>House shows</h3>
-      <p>"DM for address" means it's at a private space. Message the organizer, and be respectful of the hosts and neighbors.</p>
-    </div>
-    <div>
-      <h3>In the room</h3>
-      <p>Bring earplugs—small rooms get loud. If you don't want to be in the pit, stand along the sides or back.</p>
-    </div>
-    <div>
-      <h3>Going alone?</h3>
-      <p>Lots of people do! Tell a friend where you're going, and say hi to the person next to you.</p>
-    </div>
-  </div>
-</details>
        <div class="active-tags" id="active-tags"></div>
         <div class="event-grid" id="event-grid"></div>
       </div>
@@ -190,11 +111,16 @@
 
             <div class="admin-tabs" role="tablist">
               <button class="admin-tab" role="tab" id="admin-tab-add" aria-selected="true">Add event</button>
-              <button class="admin-tab" role="tab" id="admin-tab-remove" aria-selected="false">Remove events</button>
+              <button class="admin-tab" role="tab" id="admin-tab-remove" aria-selected="false">Edit or remove events</button>
               <button class="admin-tab" role="tab" id="admin-tab-venues" aria-selected="false">Venues</button>
             </div>
 
             <form id="event-form" novalidate>
+              <div class="edit-banner" id="edit-banner" hidden>
+                <span>Editing <b id="edit-banner-title"></b></span>
+                <button type="button" class="button button-outline" id="edit-cancel">Cancel</button>
+              </div>
+
               <div class="field">
                 <label for="event-title">Show name</label>
                 <input id="event-title" maxlength="140">
@@ -323,22 +249,92 @@
         <div class="venue-list" id="venue-list"></div>
       </div>
     </section>
-        <footer class="site-footer">
+   </div>
+
+    <footer class="site-footer">
       <style>
-        .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; margin-top: 48px; padding: 32px 5vw; background: var(--maroon); color: var(--cream); }
+        .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; padding: 32px 5vw; background: var(--maroon); color: var(--cream); }
         .site-footer h2 { margin: 0 0 6px; font: 400 32px/1 var(--font-logo); }
         .site-footer p { margin: 0; max-width: 55ch; }
-        .footer-links { display: flex; gap: 20px; align-items: flex-end; }
-        .site-footer a { color: var(--cream); font-weight: 700; }
       </style>
       <div class="footer-about">
         <h2>About The Scene</h2>
         <p>A free, volunteer-run directory for Seattle's underground and DIY music. Every show's date, price, ages and venue in one place, so anyone can find their way in.</p>
       </div>
-      <div class="footer-links">
-        <a href="#seattle-events">Events</a>
-        <a href="#seattle-venues">Venues</a>
-      </div>
+      <details class="newbie-guide">
+        <style>
+        .newbie-guide {
+          flex-basis: 100%;
+          border-top: 1px solid color-mix(in srgb, var(--cream) 30%, transparent);
+          padding-top: 16px;
+        }
+        .newbie-guide summary {
+          cursor: pointer;
+          width: fit-content;
+          font-weight: 700;
+          color: var(--cream);
+          user-select: none;
+        }
+        .newbie-guide summary:focus-visible {
+          outline: 2px solid var(--cream);
+          outline-offset: 4px;
+          border-radius: 4px;
+        }
+        .newbie-guide summary span {
+          font-weight: 400;
+          opacity: 0.75;
+        }
+        .newbie-body {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 18px 28px;
+          margin-top: 18px;
+        }
+        .newbie-body h3 {
+          margin: 0 0 4px;
+          font: 400 24px/1.1 var(--font-logo);
+        }
+        .newbie-body p {
+          font-size: 15px;
+          line-height: 1.45;
+        }
+        @media (max-width: 800px) {
+          .newbie-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 520px) {
+          .newbie-body { grid-template-columns: 1fr; }
+        }
+        </style>
+
+  <summary>New to DIY shows? Start here <span>(1 min read)</span></summary>
+
+  <div class="newbie-body">
+    <div>
+      <h3>Doors vs. show</h3>
+      <p>"Doors" is when the room opens. "Show" is when the first band plays. The headliner (first name on the flyer) usually plays last.</p>
+    </div>
+    <div>
+      <h3>Paying</h3>
+      <p>Most shows are cash or Venmo at the door. "Sliding scale" or "NOTAFLOF" means pay what you can—no one is turned away for lack of funds.</p>
+    </div>
+    <div>
+      <h3>Ages</h3>
+      <p>"All ages" means anyone can come. 18+ and 21+ shows check ID at the door, so bring yours.</p>
+    </div>
+    <div>
+      <h3>House shows</h3>
+      <p>"DM for address" means it's at a private space. Message the organizer, and be respectful of the hosts and neighbors.</p>
+    </div>
+    <div>
+      <h3>In the room</h3>
+      <p>Bring earplugs—small rooms get loud. If you don't want to be in the pit, stand along the sides or back.</p>
+    </div>
+    <div>
+      <h3>Going alone?</h3>
+      <p>Lots of people do! Tell a friend where you're going, and say hi to the person next to you.</p>
+    </div>
+  </div>
+</details>
     </footer>
   </div>
 
