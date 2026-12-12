@@ -9,6 +9,8 @@
 //   #seattle-admin-remove   admin: edit or remove events
 //   #seattle-admin-edit-12  admin: edit one event
 //   #seattle-admin-venues   admin: venues
+//   #seattle-admin-feedback admin: read feedback
+//   #seattle-feedback       send feedback
 
 function setMainTab(name) {
   const tabs = {
@@ -25,7 +27,7 @@ function setMainTab(name) {
 
 function showPage() {
   const hash = location.hash.slice(1);
-  const match = hash.match(/^seattle(?:-(events|venues|admin(?:-(remove|venues|edit-\d+))?|event-(\d+)))?$/);
+  const match = hash.match(/^seattle(?:-(events|venues|feedback|admin(?:-(remove|venues|feedback|edit-\d+))?|event-(\d+)))?$/);
 
   if (!match) {
     $('#home').hidden = false;
@@ -37,17 +39,20 @@ function showPage() {
 
   const [, section, adminTab, eventId] = match;
   const onAdmin = Boolean(section && section.startsWith('admin'));
+  const onFeedback = section === 'feedback';
 
   $('#home').hidden = true;
   $('#city-page').hidden = false;
   $('#city-select').value = 'seattle';
 
   setMainTab(section === 'venues' ? 'venues' : 'events');
-  $('#events-list-view').hidden = Boolean(eventId) || onAdmin;
+  $('#events-list-view').hidden = Boolean(eventId) || onAdmin || onFeedback;
   $('#event-detail-view').hidden = !eventId;
   $('#admin-view').hidden = !onAdmin;
+  $('#feedback-view').hidden = !onFeedback;
 
   if (eventId) renderEventDetail(Number(eventId));
+  if (onFeedback) showFeedbackForm();
   if (onAdmin) {
     setAdminTab(adminTab || 'add');
     renderAdmin();
@@ -80,6 +85,7 @@ $('#city-select').addEventListener('change', goToCity);
 $('#tab-events').addEventListener('click', () => { location.hash = 'seattle-events'; });
 $('#tab-venues').addEventListener('click', () => { location.hash = 'seattle-venues'; });
 $('#detail-back').addEventListener('click', () => { location.hash = 'seattle-events'; });
+$('#feedback-back').addEventListener('click', () => { location.hash = 'seattle-events'; });
 $('#admin-back').addEventListener('click', () => { location.hash = 'seattle-events'; });
 
 $('.tabs').addEventListener('keydown', (e) => {

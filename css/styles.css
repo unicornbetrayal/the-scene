@@ -974,6 +974,17 @@ legend {
   background: #fff;
 }
 
+.feedback-row p {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.feedback-trap {
+  position: absolute;
+  left: -9999px;
+}
+
 .admin-row.with-poster {
   grid-template-columns: 64px minmax(0, 1fr) auto;
   padding: 8px;

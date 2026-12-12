@@ -83,6 +83,37 @@
         <div id="event-detail"></div>
       </div>
 
+      <!-- Feedback -->
+      <div id="feedback-view" hidden>
+        <div class="admin">
+          <button class="back-link" id="feedback-back">← All events</button>
+          <h2>Send feedback</h2>
+          <p>Spotted a wrong date, know a show we missed, or have an idea for the site? Let us know.</p>
+
+          <p class="message" id="feedback-offline" hidden>
+            Feedback works once the database is connected.
+          </p>
+
+          <form id="feedback-form" novalidate>
+            <div class="field">
+              <label for="feedback-message">Your feedback <span class="required">*</span></label>
+              <textarea id="feedback-message" required maxlength="2000"></textarea>
+            </div>
+            <div class="field">
+              <label for="feedback-contact">Email or Instagram</label>
+              <input id="feedback-contact" maxlength="200">
+              <small>Optional. Only if you'd like a reply.</small>
+            </div>
+            <div class="feedback-trap" aria-hidden="true">
+              <label for="feedback-website">Website</label>
+              <input id="feedback-website" tabindex="-1" autocomplete="off">
+            </div>
+            <p class="message" id="feedback-form-message" hidden></p>
+            <button class="button" id="feedback-submit" type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+
       <!-- Admin -->
       <div id="admin-view" hidden>
         <div class="admin">
@@ -113,6 +144,7 @@
               <button class="admin-tab" role="tab" id="admin-tab-add" aria-selected="true">Add event</button>
               <button class="admin-tab" role="tab" id="admin-tab-remove" aria-selected="false">Edit or remove events</button>
               <button class="admin-tab" role="tab" id="admin-tab-venues" aria-selected="false">Venues</button>
+              <button class="admin-tab" role="tab" id="admin-tab-feedback" aria-selected="false">Feedback</button>
             </div>
 
             <form id="event-form" novalidate>
@@ -234,6 +266,11 @@
               <p class="message" id="venue-admin-message" hidden></p>
               <div class="admin-list" id="venue-admin-list"></div>
             </div>
+
+            <div id="feedback-pane" hidden>
+              <p class="message" id="feedback-admin-message" hidden></p>
+              <div class="admin-list" id="feedback-list"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -256,11 +293,13 @@
         .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; padding: 32px 5vw; background: var(--maroon); color: var(--cream); }
         .site-footer h2 { margin: 0 0 6px; font: 400 32px/1 var(--font-logo); }
         .site-footer p { margin: 0; max-width: 55ch; }
+        .site-footer .feedback-link { align-self: flex-end; color: var(--cream); font-weight: 700; }
       </style>
       <div class="footer-about">
         <h2>About The Scene</h2>
         <p>A free, volunteer-run directory for Seattle's underground and DIY music. Every show's date, price, ages and venue in one place, so anyone can find their way in.</p>
       </div>
+      <a class="feedback-link" href="#seattle-feedback">Send feedback</a>
       <details class="newbie-guide">
         <style>
         .newbie-guide {
@@ -354,6 +393,7 @@
   <script src="js/events.js"></script>
   <script src="js/venues.js"></script>
   <script src="js/admin.js"></script>
+  <script src="js/feedback.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -59,10 +59,12 @@ function setAdminTab(name) {
   $('#admin-tab-add').setAttribute('aria-selected', name === 'add');
   $('#admin-tab-remove').setAttribute('aria-selected', name === 'remove' || Boolean(editMatch));
   $('#admin-tab-venues').setAttribute('aria-selected', name === 'venues');
+  $('#admin-tab-feedback').setAttribute('aria-selected', name === 'feedback');
 
   $('#event-form').hidden = name !== 'add' && !editMatch;
   $('#remove-pane').hidden = name !== 'remove';
   $('#venues-pane').hidden = name !== 'venues';
+  $('#feedback-pane').hidden = name !== 'feedback';
 
   if (editMatch) {
     startEditing(Number(editMatch[1]));
@@ -78,11 +80,16 @@ function setAdminTab(name) {
     showMessage($('#venue-admin-message'), '');
     renderVenueAdminList();
   }
+  if (name === 'feedback') {
+    showMessage($('#feedback-admin-message'), '');
+    renderFeedbackList();
+  }
 }
 
 $('#admin-tab-add').addEventListener('click', () => { location.hash = 'seattle-admin'; });
 $('#admin-tab-remove').addEventListener('click', () => { location.hash = 'seattle-admin-remove'; });
 $('#admin-tab-venues').addEventListener('click', () => { location.hash = 'seattle-admin-venues'; });
+$('#admin-tab-feedback').addEventListener('click', () => { location.hash = 'seattle-admin-feedback'; });
 
 // ---- Add event ----
 
