@@ -11,6 +11,7 @@
 //   #seattle-admin-venues   admin: venues
 //   #seattle-admin-feedback admin: read feedback
 //   #seattle-feedback       send feedback
+//   #seattle-archive        past shows
 
 function setMainTab(name) {
   const tabs = {
@@ -27,7 +28,7 @@ function setMainTab(name) {
 
 function showPage() {
   const hash = location.hash.slice(1);
-  const match = hash.match(/^seattle(?:-(events|venues|feedback|admin(?:-(remove|venues|feedback|edit-\d+))?|event-(\d+)))?$/);
+  const match = hash.match(/^seattle(?:-(events|venues|feedback|archive|admin(?:-(remove|venues|feedback|edit-\d+))?|event-(\d+)))?$/);
 
   if (!match) {
     $('#home').hidden = false;
@@ -40,19 +41,22 @@ function showPage() {
   const [, section, adminTab, eventId] = match;
   const onAdmin = Boolean(section && section.startsWith('admin'));
   const onFeedback = section === 'feedback';
+  const onArchive = section === 'archive';
 
   $('#home').hidden = true;
   $('#city-page').hidden = false;
   $('#city-select').value = 'seattle';
 
   setMainTab(section === 'venues' ? 'venues' : 'events');
-  $('#events-list-view').hidden = Boolean(eventId) || onAdmin || onFeedback;
+  $('#events-list-view').hidden = Boolean(eventId) || onAdmin || onFeedback || onArchive;
+  $('#archive-view').hidden = !onArchive;
   $('#event-detail-view').hidden = !eventId;
   $('#admin-view').hidden = !onAdmin;
   $('#feedback-view').hidden = !onFeedback;
 
   if (eventId) renderEventDetail(Number(eventId));
   if (onFeedback) showFeedbackForm();
+  if (onArchive) renderArchive();
   if (onAdmin) {
     setAdminTab(adminTab || 'add');
     renderAdmin();
@@ -84,7 +88,11 @@ $('#city-select').addEventListener('change', goToCity);
 
 $('#tab-events').addEventListener('click', () => { location.hash = 'seattle-events'; });
 $('#tab-venues').addEventListener('click', () => { location.hash = 'seattle-venues'; });
-$('#detail-back').addEventListener('click', () => { location.hash = 'seattle-events'; });
+$('#detail-back').addEventListener('click', () => {
+  const showingPast = $('#detail-back').textContent.includes('Past');
+  location.hash = showingPast ? 'seattle-archive' : 'seattle-events';
+});
+$('#archive-back').addEventListener('click', () => { location.hash = 'seattle-events'; });
 $('#feedback-back').addEventListener('click', () => { location.hash = 'seattle-events'; });
 $('#admin-back').addEventListener('click', () => { location.hash = 'seattle-events'; });
 

@@ -58,6 +58,11 @@ function todayString() {
 
 // ---- Event display helpers ----
 
+// An event stays upcoming through the end of its day, then moves to the archive.
+function isPastEvent(event) {
+  return String(event.event_date) < todayString();
+}
+
 function eventTitle(event) {
   return event.title || splitList(event.lineup)[0] || '';
 }

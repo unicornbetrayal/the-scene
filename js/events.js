@@ -37,19 +37,37 @@ function eventCardHtml(event) {
     </a>`;
 }
 
+function upcomingEvents() {
+  return events.filter((event) => !isPastEvent(event));
+}
+
 function renderEventGrid() {
   const search = $('#event-search').value.trim().toLowerCase();
-  const matches = events.filter((event) => eventMatchesSearch(event, search) && eventMatchesTags(event));
+  const matches = upcomingEvents().filter((event) => eventMatchesSearch(event, search) && eventMatchesTags(event));
 
   if (matches.length > 0) {
     $('#event-grid').innerHTML = matches.map(eventCardHtml).join('');
   } else {
     const filtering = search || selectedTags.size > 0;
-    const text = filtering ? 'No events match that search.' : 'No events yet.';
+    const text = filtering
+      ? 'No events match that search.'
+      : 'No upcoming events yet. <a href="#seattle-archive">See past shows</a>';
     $('#event-grid').innerHTML = `<p class="empty">${text}</p>`;
   }
 
   updateScrollHint();
+}
+
+// ---- Archive ----
+
+function renderArchive() {
+  const past = events
+    .filter(isPastEvent)
+    .sort((a, b) => String(b.event_date).localeCompare(String(a.event_date)));
+
+  $('#archive-grid').innerHTML = past.length > 0
+    ? past.map(eventCardHtml).join('')
+    : '<p class="empty">No past shows yet.</p>';
 }
 
 // ---- Event detail page ----
@@ -84,13 +102,16 @@ function renderEventDetail(id) {
         </button>`).join('')}
     </div>`;
 
-  const ticketUrl = safeUrl(event.ticket_url);
+  const past = isPastEvent(event);
+  const ticketUrl = past ? null : safeUrl(event.ticket_url);
+  $('#detail-back').textContent = past ? '← Past shows' : '← All events';
 
   $('#event-detail').innerHTML = `
     <article class="event-detail">
       ${posterHtml(event)}
       <div>
         <div class="event-detail-date">${escapeHtml(formatLongDate(event.event_date))}</div>
+        ${past ? '<p class="past-note">This show has already happened.</p>' : ''}
         <h2>${escapeHtml(eventTitle(event))}</h2>
         <p class="event-detail-lineup">${escapeHtml(splitList(event.lineup).join(' · '))}</p>
         <dl class="event-facts">${factsHtml}</dl>
@@ -117,7 +138,7 @@ $('#event-detail').addEventListener('click', (e) => {
 
 function tagCounts() {
   const counts = new Map();
-  for (const event of events) {
+  for (const event of upcomingEvents()) {
     for (const tag of new Set(eventTags(event))) {
       counts.set(tag, (counts.get(tag) || 0) + 1);
     }
@@ -204,4 +225,32 @@ document.addEventListener('keydown', (e) => {
     setFilterPanelOpen(false);
     $('#filter-button').focus();
   }
+});
+
+// ---- First-visit welcome ----
+
+const WELCOME_KEY = 'theScene.welcomeDismissed';
+
+function dismissWelcome() {
+  $('#welcome').hidden = true;
+  try { localStorage.setItem(WELCOME_KEY, '1'); } catch {}
+}
+
+function welcomeDismissed() {
+  try { return localStorage.getItem(WELCOME_KEY) === '1'; } catch { return false; }
+}
+
+$('#welcome').hidden = welcomeDismissed();
+
+$('#welcome-close').addEventListener('click', dismissWelcome);
+
+$('#welcome-guide').addEventListener('click', () => {
+  dismissWelcome();
+  const guide = $('#newbie-guide');
+  guide.open = true;
+  guide.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+$('#newbie-guide').addEventListener('toggle', () => {
+  if ($('#newbie-guide').open) dismissWelcome();
 });
