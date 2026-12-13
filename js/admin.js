@@ -333,15 +333,8 @@ $('#event-form').addEventListener('submit', async (e) => {
 
 // ---- Edit or remove events ----
 
-function renderRemoveList() {
-  const newestFirst = [...events].sort((a, b) => String(b.event_date).localeCompare(String(a.event_date)));
-
-  if (newestFirst.length === 0) {
-    $('#remove-list').innerHTML = '<p class="empty">No events yet.</p>';
-    return;
-  }
-
-  $('#remove-list').innerHTML = newestFirst.map((event) => `
+function adminEventRowHtml(event) {
+  return `
     <div class="admin-row with-poster" data-id="${Number(event.id)}">
       ${posterHtml(event)}
       <div>
@@ -349,7 +342,29 @@ function renderRemoveList() {
         <small>${escapeHtml(formatShortDate(event.event_date))} · ${escapeHtml(venueLabel(event))}</small>
       </div>
       <div class="row-actions">${eventRowButtons()}</div>
-    </div>`).join('');
+    </div>`;
+}
+
+function renderRemoveList() {
+  const byDate = (a, b) => String(a.event_date).localeCompare(String(b.event_date));
+  const upcoming = events.filter((event) => !isPastEvent(event)).sort(byDate);
+  const past = events.filter(isPastEvent).sort((a, b) => byDate(b, a));
+
+  // Keep the past events section open if it was open before this re-render.
+  const pastSection = $('#remove-list .past-events');
+  const pastOpen = Boolean(pastSection && pastSection.open);
+
+  const upcomingHtml = upcoming.length > 0
+    ? upcoming.map(adminEventRowHtml).join('')
+    : '<p class="empty">No upcoming events.</p>';
+
+  const pastHtml = past.length === 0 ? '' : `
+    <details class="past-events"${pastOpen ? ' open' : ''}>
+      <summary>Past events <span>(${past.length})</span></summary>
+      <div class="admin-list">${past.map(adminEventRowHtml).join('')}</div>
+    </details>`;
+
+  $('#remove-list').innerHTML = upcomingHtml + pastHtml;
 }
 
 function eventRowButtons() {

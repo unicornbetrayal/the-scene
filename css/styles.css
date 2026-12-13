@@ -1042,6 +1042,23 @@ legend {
   background: #fff;
 }
 
+.past-events {
+  margin-top: 12px;
+  border-top: 1.5px solid #000;
+  padding-top: 12px;
+}
+
+.past-events summary {
+  margin-bottom: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.past-events summary span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
 .feedback-row p {
   margin: 4px 0 0;
   white-space: pre-wrap;
