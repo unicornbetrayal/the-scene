@@ -5,6 +5,7 @@
 //   #seattle-events         events list
 //   #seattle-event-12       one event
 //   #seattle-venues         venues map
+//   #seattle-venue-3        one venue
 //   #seattle-admin          admin: add event
 //   #seattle-admin-remove   admin: edit or remove events
 //   #seattle-admin-edit-12  admin: edit one event
@@ -28,7 +29,7 @@ function setMainTab(name) {
 
 function showPage() {
   const hash = location.hash.slice(1);
-  const match = hash.match(/^seattle(?:-(events|venues|feedback|archive|admin(?:-(remove|venues|feedback|edit-\d+))?|event-(\d+)))?$/);
+  const match = hash.match(/^seattle(?:-(events|venues|feedback|archive|admin(?:-(remove|venues|feedback|edit-\d+))?|event-(\d+)|venue-(\d+)))?$/);
 
   if (!match) {
     $('#home').hidden = false;
@@ -38,7 +39,7 @@ function showPage() {
     return;
   }
 
-  const [, section, adminTab, eventId] = match;
+  const [, section, adminTab, eventId, venueId] = match;
   const onAdmin = Boolean(section && section.startsWith('admin'));
   const onFeedback = section === 'feedback';
   const onArchive = section === 'archive';
@@ -46,15 +47,19 @@ function showPage() {
   $('#home').hidden = true;
   $('#city-page').hidden = false;
   $('#city-select').value = 'seattle';
+  fitCityBox();
 
-  setMainTab(section === 'venues' ? 'venues' : 'events');
+  setMainTab(section === 'venues' || venueId ? 'venues' : 'events');
   $('#events-list-view').hidden = Boolean(eventId) || onAdmin || onFeedback || onArchive;
   $('#archive-view').hidden = !onArchive;
   $('#event-detail-view').hidden = !eventId;
+  $('#venues-list-view').hidden = Boolean(venueId);
+  $('#venue-detail-view').hidden = !venueId;
   $('#admin-view').hidden = !onAdmin;
   $('#feedback-view').hidden = !onFeedback;
 
   if (eventId) renderEventDetail(Number(eventId));
+  if (venueId) renderVenueDetail(Number(venueId));
   if (onFeedback) showFeedbackForm();
   if (onArchive) renderArchive();
   if (onAdmin) {
@@ -65,6 +70,16 @@ function showPage() {
 
   window.scrollTo(0, 0);
   requestAnimationFrame(updateScrollHint);
+}
+
+// A dropdown is normally as wide as its longest option. This sizes the city box
+// to the chosen city instead, in em so it scales with the text.
+function fitCityBox() {
+  const select = $('#city-select');
+  const name = select.selectedOptions[0].textContent.trim().toUpperCase();
+  const pen = document.createElement('canvas').getContext('2d');
+  pen.font = '100px "Bebas Neue", Impact, sans-serif';
+  select.style.setProperty('--city-width', `${pen.measureText(name).width / 100 + 0.05}em`);
 }
 
 function updateScrollHint() {
@@ -92,6 +107,7 @@ $('#detail-back').addEventListener('click', () => {
   const showingPast = $('#detail-back').textContent.includes('Past');
   location.hash = showingPast ? 'seattle-archive' : 'seattle-events';
 });
+$('#venue-back').addEventListener('click', () => { location.hash = 'seattle-venues'; });
 $('#archive-back').addEventListener('click', () => { location.hash = 'seattle-events'; });
 $('#feedback-back').addEventListener('click', () => { location.hash = 'seattle-events'; });
 $('#admin-back').addEventListener('click', () => { location.hash = 'seattle-events'; });
@@ -120,3 +136,4 @@ window.addEventListener('hashchange', showPage);
 
 showPage();
 refreshData().then(showPage);
+document.fonts.load('100px "Bebas Neue"').then(fitCityBox);

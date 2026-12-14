@@ -116,7 +116,10 @@ function renderEventDetail(id) {
         <p class="event-detail-lineup">${escapeHtml(splitList(event.lineup).join(' · '))}</p>
         <dl class="event-facts">${factsHtml}</dl>
         ${tagsHtml}
-        ${ticketUrl ? `<a class="ticket-button" href="${escapeHtml(ticketUrl)}" target="_blank" rel="noopener">Tickets</a>` : ''}
+        <div class="action-buttons">
+          ${ticketUrl ? `<a class="action-button" href="${escapeHtml(ticketUrl)}" target="_blank" rel="noopener">Tickets</a>` : ''}
+          ${venue ? `<a class="action-button outline" href="#seattle-venue-${Number(event.venue_id)}">See venue</a>` : ''}
+        </div>
         ${event.details ? `<p class="event-notes">${escapeHtml(event.details)}</p>` : ''}
       </div>
     </article>`;

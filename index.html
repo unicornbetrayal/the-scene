@@ -212,6 +212,10 @@
                   <label for="venue-name">Venue name <span class="required">*</span></label>
                   <input id="venue-name" maxlength="120">
                 </div>
+                <div class="field">
+                  <button type="button" class="button button-outline" id="new-venue-find">Find address and map location</button>
+                  <small>Searches by the venue’s name. If you’ve typed an address, it finds the map location for that instead.</small>
+                </div>
                 <div class="field-row">
                   <div class="field">
                     <label for="venue-address">Address</label>
@@ -222,6 +226,12 @@
                     <input id="venue-city" value="Seattle" maxlength="60">
                   </div>
                 </div>
+                <div class="field">
+                  <label for="venue-coords">Map location</label>
+                  <input id="venue-coords" placeholder="47.6145, -122.3195">
+                  <small>Optional. If this is blank, it’s looked up when you post.</small>
+                </div>
+                <p class="message" id="new-venue-message" hidden></p>
               </fieldset>
 
               <div class="field" id="venue-note-field" hidden>
@@ -299,12 +309,19 @@
 
     <!-- Venues tab -->
     <section class="panel" id="panel-venues" role="tabpanel" aria-labelledby="tab-venues" hidden>
-      <form class="search" role="search">
-        <input id="venue-search" type="search" placeholder="Search" aria-label="Search venues">
-      </form>
-      <div class="venues-layout">
-        <div class="venue-map" id="venue-map" role="region" aria-label="Map of venues"></div>
-        <div class="venue-list" id="venue-list"></div>
+      <div id="venues-list-view">
+        <form class="search" role="search">
+          <input id="venue-search" type="search" placeholder="Search" aria-label="Search venues">
+        </form>
+        <div class="venues-layout">
+          <div class="venue-map" id="venue-map" role="region" aria-label="Map of venues"></div>
+          <div class="venue-list" id="venue-list"></div>
+        </div>
+      </div>
+
+      <div id="venue-detail-view" hidden>
+        <button class="back-link" id="venue-back">← All venues</button>
+        <div id="venue-detail"></div>
       </div>
     </section>
    </div>

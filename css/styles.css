@@ -10,7 +10,6 @@
   --maroon: #800020;
   --maroon-dark: #5c0017;
   --light-gray: #d6d6d6;
-  --input-gray: #f6f6f4;
   --muted: #555;
 
   --font-main: Roboto, system-ui, sans-serif;
@@ -117,8 +116,15 @@ input {
   justify-content: center;
   gap: 0.15em 0.3em;
   margin: 0;
-  font: 400 clamp(64px, 14vw, 180px)/1 var(--font-logo);
+  font: 400 clamp(64px, 12vw, 180px)/1 var(--font-logo);
   text-transform: uppercase;
+}
+
+@media (max-width: 700px) {
+  .home-title {
+    flex-direction: column;
+    font-size: clamp(56px, 20vw, 120px);
+  }
 }
 
 .home-title select {
@@ -165,17 +171,18 @@ input {
 }
 
 .site-logo select {
-  font-size: 20px;
+  box-sizing: content-box;
+  width: var(--city-width, 3em);
+  height: 31px;
+  padding: 3px 34px 0 14px;
+  font-size: 26px;
   line-height: 1;
-  height: 26px;
-  padding: 3px 30px 0 12px;
-  min-width: 110px;
 }
 
 .site-logo svg {
-  right: 6px;
-  width: 18px;
-  height: 18px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
 }
 
 .admin-link {
@@ -247,9 +254,9 @@ input {
   }
 
   .site-logo select {
-    font-size: 17px;
-    min-width: 0;
-    padding: 3px 26px 0 9px;
+    height: 27px;
+    padding: 2px 28px 0 10px;
+    font-size: 22px;
   }
 
   .site-logo svg {
@@ -278,17 +285,17 @@ input {
 
 .search input {
   width: 100%;
-  height: 30px;
+  height: 38px;
   padding: 0 12px 0 32px;
-  border: 0;
+  border: 1.5px solid #000;
   border-radius: 6px;
   font-size: 16px;
-  background: var(--input-gray) no-repeat 10px 50% / 15px
+  background: #fff no-repeat 10px 50% / 15px
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2.2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E");
 }
 
 .search input::placeholder {
-  color: #777;
+  color: #666;
 }
 
 .search input:focus {
@@ -311,12 +318,12 @@ input {
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
-  padding: 0 10px;
-  border: 0;
+  height: 38px;
+  padding: 0 12px;
+  border: 1.5px solid #000;
   border-radius: 6px;
-  background: var(--input-gray);
-  color: #333;
+  background: #fff;
+  color: #000;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -338,7 +345,7 @@ input {
 
 .filter-panel {
   position: absolute;
-  top: 38px;
+  top: 44px;
   right: 0;
   z-index: 20;
   width: min(340px, calc(100vw - 36px));
@@ -575,6 +582,11 @@ input {
   text-align: center;
 }
 
+.empty a {
+  color: var(--maroon);
+  font-weight: 700;
+}
+
 @media (max-width: 900px) {
   .event-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -671,14 +683,26 @@ input {
   color: var(--peach);
 }
 
-.ticket-button {
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.action-button {
   display: inline-block;
   padding: 12px 22px;
+  border: 1.5px solid var(--maroon);
   border-radius: 999px;
   background: var(--maroon);
   color: #fff;
   font-weight: 700;
   text-decoration: none;
+}
+
+.action-button.outline {
+  background: none;
+  color: var(--maroon);
 }
 
 .event-notes {
@@ -765,8 +789,19 @@ input {
   font-size: 13px;
 }
 
-.venue-item .no-location {
-  color: var(--maroon);
+.venue-item.with-photo {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.venue-item img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: 4px;
+  object-fit: cover;
 }
 
 .venue-item-count {
@@ -818,8 +853,45 @@ input {
   text-decoration: underline;
 }
 
-.map-popup .popup-website {
+.map-popup .popup-links {
+  display: flex;
+  gap: 14px;
   margin-top: 8px;
+}
+
+.venue-detail h2 {
+  margin: 0 0 6px;
+  font-size: clamp(32px, 4.5vw, 52px);
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.venue-detail-address {
+  margin: 0 0 18px;
+  font-size: 18px;
+}
+
+.venue-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.venue-photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 3px solid var(--maroon);
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.venue-shows-heading {
+  margin: 36px 0 16px;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.1;
 }
 
 @media (max-width: 800px) {
@@ -1097,13 +1169,47 @@ legend {
   gap: 6px;
 }
 
-.row-actions input {
-  width: 190px;
-  min-height: 40px;
-  padding: 6px 10px;
-  border: 1.5px solid #000;
-  border-radius: 6px;
-  font-size: 16px;
+.venue-form {
+  grid-column: 1 / -1;
+  padding-top: 12px;
+  border-top: 1px dashed #000;
+}
+
+.venue-form p {
+  margin: 0;
+}
+
+.venue-photo-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.venue-photo-list div {
+  position: relative;
+}
+
+.venue-photo-list img {
+  display: block;
+  width: 110px;
+  height: 84px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.venue-photo-list button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #000;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
 }
 
 .row-actions button,

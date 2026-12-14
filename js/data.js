@@ -36,7 +36,7 @@ async function loadVenues() {
   try {
     const { data, error } = await db
       .from('venues')
-      .select('id, name, address, city, lat, lng, website')
+      .select('*')
       .order('name');
 
     if (error) throw error;
@@ -53,24 +53,44 @@ async function refreshData() {
   renderVenues(true);
 }
 
-// Address -> { lat, lng } using OpenStreetMap's free geocoder (Nominatim).
+// Looks up a place with OpenStreetMap's free geocoder (Nominatim).
 // Limit: about one lookup per second.
-async function geocode(name, address, city) {
-  const query = [address || name, city || 'Seattle', 'WA'].filter(Boolean).join(', ');
-  const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q='
-    + encodeURIComponent(query);
+async function searchMap(query, extraParams = {}) {
+  const params = new URLSearchParams({
+    format: 'jsonv2', limit: 1, countrycodes: 'us', addressdetails: 1, q: query, ...extraParams
+  });
 
   try {
-    const response = await fetch(url);
-    const results = await response.json();
-    if (!results || !results[0]) return null;
+    const response = await fetch('https://nominatim.openstreetmap.org/search?' + params);
+    const [result] = await response.json();
+    if (!result) return null;
 
+    const parts = result.address || {};
     return {
-      lat: Number(Number(results[0].lat).toFixed(6)),
-      lng: Number(Number(results[0].lon).toFixed(6))
+      name: result.name || '',
+      address: [parts.house_number, parts.road].filter(Boolean).join(' '),
+      city: parts.city || parts.town || parts.village || '',
+      lat: Number(Number(result.lat).toFixed(6)),
+      lng: Number(Number(result.lon).toFixed(6))
     };
   } catch (error) {
-    console.error('Geocoding failed:', error);
+    console.error('Map lookup failed:', error);
     return null;
   }
+}
+
+async function geocode(name, address, city) {
+  const query = [address || name, city || 'Seattle', 'WA'].filter(Boolean).join(', ');
+  const place = await searchMap(query);
+  return place && { lat: place.lat, lng: place.lng };
+}
+
+// Finds a venue's street address from its name. If it isn't in the given city,
+// tries the wider Seattle area, since nearby venues often get listed as Seattle.
+async function findVenueByName(name, city) {
+  const place = await searchMap([name, city || 'Seattle', 'WA'].join(', '));
+  if (place) return place;
+
+  await new Promise((resolve) => setTimeout(resolve, 1100));
+  return searchMap(name, { viewbox: '-122.6,47.9,-121.9,47.2', bounded: 1 });
 }

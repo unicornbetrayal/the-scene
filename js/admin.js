@@ -3,7 +3,7 @@
 // rules in sql/add-submissions.sql, not by this file.
 
 const POSTER_HINT = 'JPG, PNG, WebP or GIF, up to 10 MB. You can also drag it here.';
-const MAX_POSTER_SIZE = 10 * 1024 * 1024;
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 
 let posterFile = null;
 let editingEvent = null; // the event being edited, or null when adding a new one
@@ -114,19 +114,35 @@ $('#event-venue').addEventListener('change', (e) => {
   $('#venue-note-field').hidden = e.target.value !== 'none';
 });
 
+function imageProblem(file) {
+  if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return 'The image has to be a JPG, PNG, WebP or GIF.';
+  if (file.size > MAX_IMAGE_SIZE) return 'That image is over 10 MB. Try a smaller version.';
+  return '';
+}
+
+$('#new-venue-find').addEventListener('click', async () => {
+  const button = $('#new-venue-find');
+  const message = $('#new-venue-message');
+  const name = $('#venue-name').value.trim();
+
+  if (!name && !$('#venue-address').value.trim()) {
+    showMessage(message, 'Type the venue’s name first.');
+    return;
+  }
+
+  button.disabled = true;
+  const inputs = { address: $('#venue-address'), city: $('#venue-city'), coords: $('#venue-coords') };
+  await findVenueLocation(name, inputs, message, button);
+  button.disabled = false;
+});
+
 function choosePoster(file) {
   if (!file) return;
 
-  if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) {
-    showMessage($('#form-message'), 'The poster has to be a JPG, PNG, WebP or GIF.');
-    return;
-  }
-  if (file.size > MAX_POSTER_SIZE) {
-    showMessage($('#form-message'), 'That image is over 10 MB. Try a smaller version.');
-    return;
-  }
+  const problem = imageProblem(file);
+  showMessage($('#form-message'), problem);
+  if (problem) return;
 
-  showMessage($('#form-message'), '');
   posterFile = file;
   $('#poster-file-name').textContent = file.name;
 
@@ -156,6 +172,7 @@ function resetEventForm() {
   $('#poster-preview').style.backgroundImage = '';
   $('#poster-file-name').textContent = POSTER_HINT;
   $('#new-venue-fields').hidden = true;
+  showMessage($('#new-venue-message'), '');
   $('#venue-note-field').hidden = true;
   posterFile = null;
   editingEvent = null;
@@ -216,9 +233,9 @@ $('#edit-cancel').addEventListener('click', () => {
   location.hash = 'seattle-admin-remove';
 });
 
-async function uploadPoster(file, date) {
+async function uploadImage(file, namePrefix) {
   const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const path = `${date}-${Date.now()}.${extension}`;
+  const path = `${namePrefix}-${Date.now()}.${extension}`;
 
   const { error } = await db.storage.from('posters').upload(path, file, { contentType: file.type });
   if (error) throw error;
@@ -226,8 +243,8 @@ async function uploadPoster(file, date) {
   return db.storage.from('posters').getPublicUrl(path).data.publicUrl;
 }
 
-async function createVenue(name, address, city) {
-  const coords = await geocode(name, address, city);
+async function createVenue(name, address, city, typedCoords) {
+  const coords = typedCoords || await geocode(name, address, city);
 
   const { data, error } = await db
     .from('venues')
@@ -260,6 +277,10 @@ $('#event-form').addEventListener('submit', async (e) => {
     showMessage(message, 'Give the new venue a name.');
     return;
   }
+  if (venueChoice === 'new' && value('#venue-coords') && !parseCoordinates(value('#venue-coords'))) {
+    showMessage(message, 'Enter the map location as two numbers, like 47.6145, -122.3195');
+    return;
+  }
   if (value('#event-tickets') && !/^https?:\/\//i.test(value('#event-tickets'))) {
     showMessage(message, 'The ticket link should start with https://');
     return;
@@ -272,14 +293,15 @@ $('#event-form').addEventListener('submit', async (e) => {
     let posterUrl = null;
     if (posterFile) {
       button.textContent = 'Uploading poster…';
-      posterUrl = await uploadPoster(posterFile, value('#event-date'));
+      posterUrl = await uploadImage(posterFile, value('#event-date'));
     }
 
     button.textContent = 'Saving…';
 
     let venueId = /^\d+$/.test(venueChoice) ? Number(venueChoice) : null;
     if (venueChoice === 'new') {
-      venueId = await createVenue(value('#venue-name'), value('#venue-address'), value('#venue-city'));
+      venueId = await createVenue(value('#venue-name'), value('#venue-address'), value('#venue-city'),
+        parseCoordinates(value('#venue-coords')));
     }
 
     const newEvent = {
@@ -428,31 +450,122 @@ $('#remove-list').addEventListener('click', (e) => {
 
 // ---- Venues ----
 
+let venueEdit = null; // { venue, photos, newPhotos } while a venue's edit form is open
+
 function renderVenueAdminList() {
+  venueEdit = null;
+
   if (venues.length === 0) {
     $('#venue-admin-list').innerHTML = '<p class="empty">No venues yet. They’re added from the Add event form.</p>';
     return;
   }
 
-  $('#venue-admin-list').innerHTML = venues.map((venue) => {
-    const coordinates = hasLocation(venue) ? `${venue.lat}, ${venue.lng}` : '';
-    const status = hasLocation(venue) ? 'on the map' : 'not on the map';
+  $('#venue-admin-list').innerHTML = venues.map((venue) => `
+    <div class="admin-row" data-id="${Number(venue.id)}">
+      <div>
+        <b>${escapeHtml(venue.name)}</b>
+        <small>${escapeHtml(venueAddress(venue) || 'No address')} · ${hasLocation(venue) ? 'on the map' : 'not on the map'}</small>
+      </div>
+      <div class="row-actions">
+        <button type="button" data-action="edit">Edit</button>
+        <button type="button" class="danger" data-action="remove">Remove</button>
+      </div>
+    </div>`).join('');
+}
 
-    return `
-      <div class="admin-row" data-id="${Number(venue.id)}">
-        <div>
-          <b>${escapeHtml(venue.name)}</b>
-          <small>${escapeHtml(venueAddress(venue) || 'No address')} · ${status}</small>
+// ---- Edit a venue ----
+
+function venueFormHtml(venue) {
+  const id = Number(venue.id);
+  const coordinates = hasLocation(venue) ? `${venue.lat}, ${venue.lng}` : '';
+
+  // The photo_urls column only exists once sql/add-venue-photos.sql has been run.
+  const photosHtml = 'photo_urls' in venue
+    ? `<div class="venue-photo-list"></div>
+       <input id="venue-photos-${id}" name="photos" type="file" multiple
+              accept="image/jpeg,image/png,image/webp,image/gif">
+       <small>JPG, PNG, WebP or GIF, up to 10 MB each. The first one shows in the venue list.</small>`
+    : '<small>Run sql/add-venue-photos.sql in Supabase to turn on pictures.</small>';
+
+  return `
+    <form class="venue-form" novalidate>
+      <div class="field">
+        <button type="button" class="button button-outline" data-action="find">Find address and map location</button>
+        <small>Searches by the venue’s name. If you’ve typed an address, it finds the map location for that instead.</small>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="venue-address-${id}">Street address</label>
+          <input id="venue-address-${id}" name="address" maxlength="200" value="${escapeHtml(venue.address || '')}">
         </div>
-        <div class="row-actions">
-          <input aria-label="Latitude, longitude for ${escapeHtml(venue.name)}"
-                 placeholder="47.6145, -122.3195" value="${escapeHtml(coordinates)}">
-          <button type="button" data-action="find">Find</button>
-          <button type="button" class="primary" data-action="save">Save</button>
-          <button type="button" class="danger" data-action="remove">Remove</button>
+        <div class="field">
+          <label for="venue-city-${id}">City</label>
+          <input id="venue-city-${id}" name="city" maxlength="60" value="${escapeHtml(venue.city || '')}">
         </div>
-      </div>`;
-  }).join('');
+      </div>
+      <div class="field">
+        <label for="venue-website-${id}">Website</label>
+        <input id="venue-website-${id}" name="website" type="url" maxlength="500" placeholder="https://"
+               value="${escapeHtml(venue.website || '')}">
+      </div>
+      <div class="field">
+        <label for="venue-coords-${id}">Map location</label>
+        <input id="venue-coords-${id}" name="coords" placeholder="47.6145, -122.3195" value="${escapeHtml(coordinates)}">
+        <small>If this is blank, it’s looked up from the address when you save.</small>
+      </div>
+      <div class="field">
+        <label ${'photo_urls' in venue ? `for="venue-photos-${id}"` : ''}>Pictures</label>
+        ${photosHtml}
+      </div>
+      <p class="message venue-form-message" hidden></p>
+      <div class="action-buttons">
+        <button type="submit" class="button">Save</button>
+        <button type="button" class="button button-outline" data-action="cancel-edit">Cancel</button>
+      </div>
+    </form>`;
+}
+
+function openVenueForm(venue) {
+  renderVenueAdminList();
+  venueEdit = { venue, photos: venuePhotos(venue), newPhotos: [] };
+
+  const row = $(`#venue-admin-list .admin-row[data-id="${Number(venue.id)}"]`);
+  row.querySelector('.row-actions').remove();
+  row.insertAdjacentHTML('beforeend', venueFormHtml(venue));
+  renderVenuePhotoList();
+  row.querySelector('[name="address"]').focus();
+}
+
+function renderVenuePhotoList() {
+  const list = $('#venue-admin-list .venue-photo-list');
+  if (!list) return;
+
+  const thumbnail = (url, group, i) => `
+    <div>
+      <img src="${escapeHtml(url)}" alt="">
+      <button type="button" data-action="remove-photo" data-group="${group}" data-index="${i}" aria-label="Remove picture">✕</button>
+    </div>`;
+
+  list.innerHTML = venueEdit.photos.map((url, i) => thumbnail(url, 'photos', i)).join('')
+    + venueEdit.newPhotos.map((photo, i) => thumbnail(photo.preview, 'newPhotos', i)).join('');
+}
+
+function addVenuePhotos(files, message) {
+  showMessage(message, '');
+  for (const file of files) {
+    const problem = imageProblem(file);
+    if (problem) {
+      showMessage(message, `${file.name}: ${problem}`);
+    } else {
+      venueEdit.newPhotos.push({ file, preview: URL.createObjectURL(file) });
+    }
+  }
+  renderVenuePhotoList();
+}
+
+function deleteImages(urls) {
+  const paths = urls.map(posterPathFromUrl).filter(Boolean);
+  return paths.length > 0 ? db.storage.from('posters').remove(paths) : null;
 }
 
 function parseCoordinates(text) {
@@ -465,43 +578,97 @@ function parseCoordinates(text) {
   return { lat, lng };
 }
 
-async function findVenueLocation(venue, row, button) {
-  const message = $('#venue-admin-message');
+// Fills in the address, city and coords inputs. Used for new venues and when editing one.
+async function findVenueLocation(name, { address, city, coords }, message, button) {
+  const label = button.textContent;
+  showMessage(message, '');
   button.textContent = 'Finding…';
 
-  const coords = await geocode(venue.name, venue.address, venue.city);
-  if (coords) {
-    row.querySelector('input').value = `${coords.lat}, ${coords.lng}`;
-    showMessage(message, `Found a spot for ${venue.name}. Check it, then press Save.`);
-  } else {
-    showMessage(message, `Couldn’t find ${venue.name}. In Google Maps, right-click the venue, `
-      + 'copy the numbers at the top, and paste them in.');
+  const typedAddress = address.value.trim();
+  const place = typedAddress
+    ? await geocode(name, typedAddress, city.value.trim())
+    : await findVenueByName(name, city.value.trim());
+
+  button.textContent = label;
+
+  if (!place) {
+    showMessage(message, typedAddress
+      ? 'Couldn’t find that address. Check the spelling and city, or clear it to search by the venue’s name.'
+      : 'Couldn’t find this venue by name. Look it up in Google Maps and type in the address, then press Find again.');
+    return;
   }
 
-  button.textContent = 'Find';
+  coords.value = `${place.lat}, ${place.lng}`;
+  if (typedAddress) {
+    showMessage(message, 'Found the map location for that address.');
+    return;
+  }
+
+  if (place.address) address.value = place.address;
+  if (place.city) city.value = place.city;
+  const where = [place.name, place.address || 'no street address listed', place.city].filter(Boolean).join(', ');
+  showMessage(message, `Found: ${where}. Check it’s the right place before saving.`);
 }
 
-async function saveVenueLocation(venue, row, button) {
-  const message = $('#venue-admin-message');
-  const coords = parseCoordinates(row.querySelector('input').value);
+async function saveVenue(form) {
+  const { venue, photos, newPhotos } = venueEdit;
+  const message = form.querySelector('.venue-form-message');
+  const value = (name) => form.elements[name].value.trim();
+  showMessage(message, '');
 
-  if (!coords) {
-    showMessage(message, 'Enter the location as two numbers, like 47.6145, -122.3195');
+  if (value('website') && !/^https?:\/\//i.test(value('website'))) {
+    showMessage(message, 'The website should start with https://');
     return;
   }
 
-  button.textContent = 'Saving…';
-  const { error } = await db.from('venues').update(coords).eq('id', venue.id);
-
-  if (error) {
-    showMessage(message, 'Couldn’t save: ' + error.message);
-    button.textContent = 'Save';
+  let coords = parseCoordinates(value('coords'));
+  if (value('coords') && !coords) {
+    showMessage(message, 'Enter the map location as two numbers, like 47.6145, -122.3195');
     return;
   }
 
+  const buttons = form.querySelectorAll('button');
+  const saveButton = form.querySelector('[type="submit"]');
+  for (const button of buttons) button.disabled = true;
+  saveButton.textContent = 'Saving…';
+
+  const uploaded = [];
+  try {
+    if (!coords && value('address')) {
+      coords = await geocode(venue.name, value('address'), value('city'));
+    }
+
+    const changes = {
+      address: value('address') || null,
+      city: value('city') || null,
+      website: value('website') || null,
+      lat: coords ? coords.lat : null,
+      lng: coords ? coords.lng : null
+    };
+
+    if ('photo_urls' in venue) {
+      for (const photo of newPhotos) {
+        uploaded.push(await uploadImage(photo.file, `venues/${Number(venue.id)}`));
+      }
+      changes.photo_urls = [...photos, ...uploaded];
+    }
+
+    const { data, error } = await db.from('venues').update(changes).eq('id', venue.id).select('id');
+    if (error) throw error;
+    if (data.length === 0) throw new Error(`Make sure ${EDITOR_EMAIL} is on the editors list.`);
+  } catch (error) {
+    console.error(error);
+    await deleteImages(uploaded);
+    showMessage(message, 'Couldn’t save: ' + errorText(error));
+    for (const button of buttons) button.disabled = false;
+    saveButton.textContent = 'Save';
+    return;
+  }
+
+  await deleteImages(venuePhotos(venue).filter((url) => !photos.includes(url)));
   await refreshData();
   renderVenueAdminList();
-  showMessage(message, `${venue.name} is on the map.`);
+  showMessage($('#venue-admin-message'), `${venue.name} was saved.${coords ? '' : ' It isn’t on the map yet.'}`);
 }
 
 function askToRemoveVenue(venue, row) {
@@ -531,6 +698,7 @@ async function removeVenue(venue, button) {
 
   const stillThere = venues.some((v) => Number(v.id) === Number(venue.id));
   if (!error && !stillThere) {
+    await deleteImages(venuePhotos(venue));
     fillVenueDropdown();
     renderVenueAdminList();
     showMessage(message, `${venue.name} was removed.`);
@@ -560,15 +728,43 @@ $('#venue-admin-list').addEventListener('click', async (e) => {
     row.querySelector('.confirm-row').remove();
     return;
   }
+  if (action === 'edit') {
+    showMessage($('#venue-admin-message'), '');
+    openVenueForm(venue);
+    return;
+  }
+  if (action === 'cancel-edit') {
+    renderVenueAdminList();
+    return;
+  }
+  if (action === 'remove-photo') {
+    venueEdit[button.dataset.group].splice(Number(button.dataset.index), 1);
+    renderVenuePhotoList();
+    return;
+  }
+  if (button.type === 'submit') return;
 
   button.disabled = true;
   showMessage($('#venue-admin-message'), '');
 
-  if (action === 'find') await findVenueLocation(venue, row, button);
-  if (action === 'save') await saveVenueLocation(venue, row, button);
+  if (action === 'find') {
+    const form = button.form;
+    await findVenueLocation(venue.name, form.elements, form.querySelector('.venue-form-message'), button);
+  }
   if (action === 'confirm-remove') await removeVenue(venue, button);
 
   button.disabled = false;
+});
+
+$('#venue-admin-list').addEventListener('submit', (e) => {
+  e.preventDefault();
+  saveVenue(e.target);
+});
+
+$('#venue-admin-list').addEventListener('change', (e) => {
+  if (e.target.name !== 'photos') return;
+  addVenuePhotos(e.target.files, e.target.form.querySelector('.venue-form-message'));
+  e.target.value = '';
 });
 
 $('#find-all-locations').addEventListener('click', async () => {

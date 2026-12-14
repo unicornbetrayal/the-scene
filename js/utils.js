@@ -82,6 +82,10 @@ function venueAddress(venue) {
   return [venue.address, venue.city].filter(Boolean).join(', ');
 }
 
+function venuePhotos(venue) {
+  return (venue.photo_urls || []).map(safeUrl).filter(Boolean);
+}
+
 function posterHtml(event) {
   const url = safeUrl(event.poster_url);
   if (!url) return '<div class="poster" aria-hidden="true"></div>';

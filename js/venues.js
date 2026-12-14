@@ -1,4 +1,4 @@
-// Venues tab: Leaflet map with a pin per venue, plus a list next to it.
+// Venues tab: Leaflet map with a pin per venue, a list next to it, and a page for each venue.
 
 let map = null;
 let pinLayer = null;
@@ -48,7 +48,7 @@ function popupHtml(venue) {
       </ul>`;
 
   const websiteHtml = /^https?:/i.test(website)
-    ? `<div class="popup-website"><a href="${escapeHtml(website)}" target="_blank" rel="noopener">Website</a></div>`
+    ? `<a href="${escapeHtml(website)}" target="_blank" rel="noopener">Website</a>`
     : '';
 
   return `
@@ -56,20 +56,27 @@ function popupHtml(venue) {
       <b>${escapeHtml(venue.name)}</b>
       <small>${escapeHtml(venueAddress(venue))}</small>
       ${showsHtml}
-      ${websiteHtml}
+      <div class="popup-links">
+        <a href="#seattle-venue-${Number(venue.id)}">See venue</a>
+        ${websiteHtml}
+      </div>
     </div>`;
 }
 
 function venueItemHtml(venue) {
   const count = upcomingEventsAt(venue).length;
   const address = venueAddress(venue) || 'Address not listed';
+  const [photo] = venuePhotos(venue);
 
   return `
-    <button type="button" class="venue-item" data-id="${Number(venue.id)}"
+    <button type="button" class="venue-item${photo ? ' with-photo' : ''}" data-id="${Number(venue.id)}"
             aria-current="${Number(venue.id) === selectedVenueId}">
-      <b>${escapeHtml(venue.name)}</b>
-      <small>${escapeHtml(address)}${hasLocation(venue) ? '' : ' · not on the map yet'}</small>
-      ${count ? `<span class="venue-item-count">${count} upcoming show${count === 1 ? '' : 's'}</span>` : ''}
+      ${photo ? `<img src="${escapeHtml(photo)}" alt="" loading="lazy">` : ''}
+      <span>
+        <b>${escapeHtml(venue.name)}</b>
+        <small>${escapeHtml(address)}${hasLocation(venue) ? '' : ' · not on the map yet'}</small>
+        ${count ? `<span class="venue-item-count">${count} upcoming show${count === 1 ? '' : 's'}</span>` : ''}
+      </span>
     </button>`;
 }
 
@@ -149,6 +156,46 @@ function showVenuesTab() {
   });
 }
 
+// ---- Venue page ----
+
+function venueMapUrl(venue) {
+  if (!venue.address && !hasLocation(venue)) return '';
+  const query = [venue.name, venueAddress(venue)].filter(Boolean).join(', ');
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+}
+
+function renderVenueDetail(id) {
+  const venue = venues.find((v) => Number(v.id) === id);
+  if (!venue) {
+    $('#venue-detail').innerHTML = '<p class="empty">This venue couldn’t be found.</p>';
+    return;
+  }
+
+  const upcoming = upcomingEventsAt(venue);
+  const website = safeUrl(venue.website);
+  const mapUrl = venueMapUrl(venue);
+
+  const photosHtml = venuePhotos(venue).map((url, i) => `
+    <a href="${escapeHtml(url)}" target="_blank" rel="noopener">
+      <img src="${escapeHtml(url)}" alt="${escapeHtml(venue.name)}, picture ${i + 1}" loading="lazy">
+    </a>`).join('');
+
+  $('#venue-detail').innerHTML = `
+    <div class="venue-detail">
+      <h2>${escapeHtml(venue.name)}</h2>
+      <p class="venue-detail-address">${escapeHtml(venueAddress(venue) || 'Address not listed')}</p>
+      <div class="action-buttons">
+        ${mapUrl ? `<a class="action-button" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener">Open in Google Maps</a>` : ''}
+        ${/^https?:/i.test(website) ? `<a class="action-button outline" href="${escapeHtml(website)}" target="_blank" rel="noopener">Website</a>` : ''}
+      </div>
+      ${photosHtml ? `<div class="venue-photos">${photosHtml}</div>` : ''}
+    </div>
+    <h3 class="venue-shows-heading">Upcoming shows</h3>
+    <div class="event-grid">
+      ${upcoming.map(eventCardHtml).join('') || '<p class="empty">No upcoming shows listed here yet.</p>'}
+    </div>`;
+}
+
 $('#venue-search').addEventListener('input', () => renderVenues(true));
 
 $('#venue-list').addEventListener('click', (e) => {
@@ -160,10 +207,7 @@ $('#venue-list').addEventListener('click', (e) => {
 
   const marker = markers.get(id);
   if (!marker) {
-    if (!item.querySelector('.no-location')) {
-      item.insertAdjacentHTML('beforeend',
-        '<small class="no-location">This venue doesn’t have a map location yet. Add one under Admin → Venues.</small>');
-    }
+    location.hash = 'seattle-venue-' + id;
     return;
   }
 
