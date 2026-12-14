@@ -743,10 +743,6 @@ input {
   background: #ece7da;
 }
 
-.venue-map .leaflet-tile-pane {
-  filter: grayscale(1) sepia(0.18) brightness(1.04);
-}
-
 .venue-list {
   display: grid;
   align-content: start;
