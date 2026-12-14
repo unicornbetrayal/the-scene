@@ -932,6 +932,10 @@ input {
   gap: 16px;
 }
 
+#login-captcha:empty {
+  display: none;
+}
+
 .admin-status {
   display: flex;
   flex-wrap: wrap;

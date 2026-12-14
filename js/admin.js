@@ -23,17 +23,54 @@ async function renderAdmin() {
 
   $('#login-form').hidden = loggedIn;
   $('#admin-panel').hidden = !loggedIn;
-  if (loggedIn) fillVenueDropdown();
+  if (loggedIn) {
+    fillVenueDropdown();
+  } else {
+    loadCaptcha();
+  }
+}
+
+let captchaRequested = false;
+let captchaId = null;
+
+// Loaded only when the login form shows, so regular visitors never download it.
+function loadCaptcha() {
+  if (!TURNSTILE_SITE_KEY || captchaRequested) return;
+  captchaRequested = true;
+
+  const script = document.createElement('script');
+  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=renderCaptcha';
+  script.onerror = () => {
+    captchaRequested = false;
+    script.remove();
+    showMessage($('#login-message'), 'The security check didn’t load. Turn off any ad blocker for this site and reload.');
+  };
+  document.head.append(script);
+}
+
+// Turnstile calls this by name once its script is ready.
+function renderCaptcha() {
+  captchaId = turnstile.render('#login-captcha', { sitekey: TURNSTILE_SITE_KEY, theme: 'light' });
 }
 
 $('#login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   showMessage($('#login-message'), '');
 
+  const captchaToken = captchaId === null ? undefined : turnstile.getResponse(captchaId);
+  if (TURNSTILE_SITE_KEY && !captchaToken) {
+    showMessage($('#login-message'), 'Finish the security check first, then log in.');
+    return;
+  }
+
   const { error } = await db.auth.signInWithPassword({
     email: EDITOR_EMAIL,
-    password: $('#login-password').value
+    password: $('#login-password').value,
+    options: { captchaToken }
   });
+
+  // Each check only works for one login attempt.
+  if (captchaId !== null) turnstile.reset(captchaId);
 
   if (error) {
     console.error('Login error:', error);
