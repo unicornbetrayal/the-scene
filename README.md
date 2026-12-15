@@ -10,10 +10,12 @@ https://thescene.cc
 - `js/events.js`: events tab
 - `js/venues.js`: venues tab and map
 - `js/admin.js`: admin page
+- `js/feedback.js`: feedback form and the admin feedback list
 - `js/app.js`: page switching and start-up
 - `js/data.js`: loads data from Supabase
 - `js/utils.js`: helper functions
 - `sql/`: database setup (does not need to be used if you are only changing the front-end)
+- `supabase/functions/`: server code that runs on Supabase (checks the CAPTCHA before saving feedback). Changes here must be redeployed in Supabase
 
 ## Run locally
 
