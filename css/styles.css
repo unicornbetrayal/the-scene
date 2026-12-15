@@ -928,7 +928,8 @@ input {
   gap: 16px;
 }
 
-#login-captcha:empty {
+#login-captcha:empty,
+#feedback-captcha:empty {
   display: none;
 }
 

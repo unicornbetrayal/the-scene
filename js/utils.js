@@ -92,3 +92,50 @@ function posterHtml(event) {
   const alt = `Flyer for ${eventTitle(event)}`;
   return `<img class="poster" src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" loading="lazy">`;
 }
+
+// ---- Security check (Cloudflare Turnstile) ----
+
+// The script loads only when a form that needs it shows, so most visitors never download it.
+let turnstileLoading = null;
+const captchaWidgets = {};
+
+function loadTurnstile() {
+  if (!turnstileLoading) {
+    turnstileLoading = new Promise((resolve, reject) => {
+      window.onTurnstileLoad = resolve;
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad';
+      script.onerror = () => {
+        turnstileLoading = null;
+        script.remove();
+        reject(new Error('Turnstile did not load'));
+      };
+      document.head.append(script);
+    });
+  }
+  return turnstileLoading;
+}
+
+// Puts a security check in the box the first time the form shows.
+async function showCaptcha(box, message) {
+  if (!TURNSTILE_SITE_KEY || box.id in captchaWidgets) return;
+  captchaWidgets[box.id] = null;
+  try {
+    await loadTurnstile();
+    captchaWidgets[box.id] = turnstile.render(box, { sitekey: TURNSTILE_SITE_KEY, theme: 'light' });
+  } catch {
+    delete captchaWidgets[box.id];
+    showMessage(message, 'The security check didn’t load. Turn off any ad blocker for this site and reload.');
+  }
+}
+
+function captchaToken(box) {
+  const id = captchaWidgets[box.id];
+  return id == null ? undefined : turnstile.getResponse(id) || undefined;
+}
+
+// Each check only works once, so get a fresh one after every attempt.
+function resetCaptcha(box) {
+  const id = captchaWidgets[box.id];
+  if (id != null) turnstile.reset(id);
+}

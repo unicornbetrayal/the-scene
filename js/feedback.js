@@ -1,11 +1,13 @@
 // Feedback: the public "Send feedback" form, and the list editors read on the Admin page.
-// Who can send and read feedback is enforced by the database rules in sql/add-feedback.sql.
+// Messages are sent through the send-feedback Edge Function (supabase/functions/), which checks
+// the security check before saving. Only editors can read them (sql/add-feedback.sql).
 
 // ---- Send feedback ----
 
 function showFeedbackForm() {
   $('#feedback-offline').hidden = Boolean(db);
   $('#feedback-form').hidden = !db;
+  if (db) showCaptcha($('#feedback-captcha'), $('#feedback-form-message'));
 }
 
 $('#feedback-form').addEventListener('submit', async (e) => {
@@ -27,24 +29,42 @@ $('#feedback-form').addEventListener('submit', async (e) => {
     return;
   }
 
+  const token = captchaToken($('#feedback-captcha'));
+  if (!token) {
+    showMessage(message, 'Finish the security check first, then send.');
+    return;
+  }
+
   const button = $('#feedback-submit');
   button.disabled = true;
   button.textContent = 'Sending…';
 
-  const { error } = await db.from('feedback').insert({ message: text, contact: contact || null });
+  const { error } = await db.functions.invoke('send-feedback', {
+    body: { message: text, contact, captchaToken: token }
+  });
 
+  resetCaptcha($('#feedback-captcha'));
   button.disabled = false;
   button.textContent = 'Send';
 
   if (error) {
     console.error(error);
-    showMessage(message, 'Couldn’t send it: ' + errorText(error));
+    showMessage(message, 'Couldn’t send it: ' + await functionErrorText(error));
     return;
   }
 
   $('#feedback-form').reset();
   showMessage(message, 'Thanks! Your feedback was sent.');
 });
+
+// The function explains what went wrong in its reply; fall back to the general error.
+async function functionErrorText(error) {
+  try {
+    const reply = await error.context.json();
+    if (reply.error) return reply.error;
+  } catch {}
+  return errorText(error);
+}
 
 // ---- Read feedback (Admin) ----
 
